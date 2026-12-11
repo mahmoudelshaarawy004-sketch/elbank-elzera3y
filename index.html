@@ -132,10 +132,10 @@ button{font-family:inherit; font-size:inherit; cursor:pointer; border:0; backgro
 #center{grid-column:2 / span 6; grid-row:2 / span 6; border-radius:9px; overflow:hidden; position:relative;
   background:radial-gradient(circle at 50% 0%, #1f6b3a, #0f4024 70%); color:#fff;
   display:flex; flex-direction:column; align-items:center; box-shadow:inset 0 0 0 2px rgba(240,192,90,.32)}
-#center .art{position:absolute; inset:0; display:grid; place-items:start center}
-#center .art svg{width:100%; height:auto; display:block}
+#center .art{position:absolute; top:0; left:0; right:0; height:60%; display:grid; place-items:center; overflow:hidden}
+#center .art svg{height:100%; width:auto; max-width:100%; display:block}
 #center .ctrl{position:relative; z-index:2; margin-top:auto; width:100%; display:flex; flex-direction:column;
-  align-items:center; gap:3px; padding:6px 4px 7px;
+  align-items:center; gap:2px; padding:5px 4px 6px;
   background:linear-gradient(180deg, rgba(10,40,22,0), rgba(10,40,22,.86) 34%, rgba(10,40,22,.95))}
 #center .ctitle{font-size:clamp(9.5px,2.7vw,14px); font-weight:800; color:#f6ecd2; display:flex; align-items:center; gap:4px; letter-spacing:-.2px}
 #center .ctitle svg{width:1.1em;height:1.1em}
@@ -244,52 +244,48 @@ button{font-family:inherit; font-size:inherit; cursor:pointer; border:0; backgro
       <div id="board">
         <div id="center">
           <div class="art">
-            <svg viewBox="0 0 320 210" aria-label="البنك الزراعي">
+            <svg viewBox="0 0 320 320" aria-label="البنك الزراعي">
               <defs>
-                <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#358f50"/><stop offset="100%" stop-color="#0f4024"/>
-                </linearGradient>
-                <linearGradient id="faceR" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#fdf6e3"/><stop offset="100%" stop-color="#e6d9b8"/>
-                </linearGradient>
-                <linearGradient id="faceL" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#dfd1ac"/><stop offset="100%" stop-color="#c3b287"/>
-                </linearGradient>
-                <linearGradient id="dome" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="#fffbe9"/><stop offset="100%" stop-color="#e2d3ab"/>
-                </linearGradient>
-                <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#f7cf6b"/><stop offset="100%" stop-color="#d99a2b"/>
-                </linearGradient>
+                <linearGradient id="bgB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4aa864"/><stop offset="1" stop-color="#12522e"/></linearGradient>
+                <linearGradient id="goldB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f9d67a"/><stop offset="1" stop-color="#d99a2b"/></linearGradient>
+                <linearGradient id="wallB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffdf4"/><stop offset="1" stop-color="#eaddba"/></linearGradient>
               </defs>
-              <rect width="320" height="210" fill="url(#sky)"/>
-              <ellipse cx="160" cy="192" rx="146" ry="24" fill="#0b351d" opacity=".5"/>
-              <polygon points="160,192 34,160 160,128 286,160" fill="#3f8f56"/>
-              <polygon points="160,186 54,160 160,134 266,160" fill="#5aad70"/>
-              <g stroke="#2f7a45" stroke-width="2.5" opacity=".55" stroke-linecap="round">
-                <path d="M74 166 l34 10"/><path d="M88 158 l34 10"/><path d="M246 166 l-34 10"/><path d="M232 158 l-34 10"/>
+              <circle cx="160" cy="92" r="62" fill="#f0c05a" opacity=".16"/>
+              <circle cx="160" cy="92" r="40" fill="#f0c05a" opacity=".13"/>
+              <path d="M0 272c60-14 120-18 160-18s100 4 160 18v48H0z" fill="#2f7a45"/>
+              <path d="M0 272c60-14 120-18 160-18s100 4 160 18" fill="none" stroke="#5aad70" stroke-width="4"/>
+              <g stroke="#3f8f56" stroke-width="3" stroke-linecap="round" opacity=".55">
+                <path d="M18 284 h44"/><path d="M62 300 h48"/><path d="M258 284 h44"/><path d="M210 300 h48"/>
               </g>
-              <polygon points="160,146 244,122 244,92 160,116" fill="url(#faceR)"/>
-              <polygon points="160,146 76,122 76,92 160,116" fill="url(#faceL)"/>
-              <polygon points="160,116 244,92 160,68 76,92" fill="#f6eed4"/>
-              <path d="M129 92 a31 28 0 0 1 62 0 z" fill="url(#dome)" stroke="#cbb98d" stroke-width="1.4"/>
-              <ellipse cx="160" cy="92" rx="31" ry="8" fill="#e8dcbb"/>
-              <rect x="158" y="52" width="4" height="14" rx="2" fill="#d99a2b"/>
-              <circle cx="160" cy="50" r="4.5" fill="#f0c05a"/>
-              <g fill="#cdbb8e">
-                <rect x="182" y="104" width="6" height="20" rx="2"/>
-                <rect x="198" y="99" width="6" height="20" rx="2"/>
-                <rect x="214" y="94" width="6" height="20" rx="2"/>
-                <rect x="96" y="104" width="6" height="20" rx="2"/>
-                <rect x="112" y="99" width="6" height="20" rx="2"/>
-                <rect x="128" y="94" width="6" height="20" rx="2"/>
+              <rect x="62" y="248" width="196" height="16" rx="3" fill="#cdbd94"/>
+              <rect x="74" y="232" width="172" height="16" rx="3" fill="#ded0ab"/>
+              <rect x="86" y="216" width="148" height="16" rx="3" fill="#efe4c6"/>
+              <rect x="92" y="158" width="136" height="66" fill="url(#wallB)"/>
+              <g fill="#fffdf4">
+                <rect x="102" y="170" width="13" height="54"/><rect x="133" y="170" width="13" height="54"/>
+                <rect x="174" y="170" width="13" height="54"/><rect x="205" y="170" width="13" height="54"/>
               </g>
-              <polygon points="160,146 244,122 244,116 160,140" fill="#e8dcbb" opacity=".8"/>
-              <polygon points="160,146 76,122 76,116 160,140" fill="#cbb98d" opacity=".8"/>
-              <g>
-                <rect x="82" y="128" width="156" height="26" rx="6" fill="url(#gold)" stroke="#a8741c" stroke-width="1.5"/>
-                <text x="160" y="147" text-anchor="middle" font-size="17" font-weight="800" fill="#14532d"
-                  font-family="Cairo,'Noto Kufi Arabic',Tahoma,sans-serif">البنك الزراعي</text>
+              <g fill="#d6c69e">
+                <rect x="100" y="165" width="17" height="6" rx="2"/><rect x="131" y="165" width="17" height="6" rx="2"/>
+                <rect x="172" y="165" width="17" height="6" rx="2"/><rect x="203" y="165" width="17" height="6" rx="2"/>
+              </g>
+              <polygon points="80,126 240,126 160,70" fill="#f6eed4" stroke="#d6c69e" stroke-width="2"/>
+              <circle cx="160" cy="112" r="15" fill="url(#goldB)"/>
+              <path d="M160 122v-18M160 114c-5.5 0-8.5-3-8.5-8.5 5.5 0 8.5 3 8.5 8.5zM160 118c5.5 0 8.5-3 8.5-8.5-5.5 0-8.5 3-8.5 8.5z" fill="#14532d"/>
+              <rect x="76" y="124" width="168" height="34" rx="3" fill="url(#goldB)" stroke="#a8741c" stroke-width="2"/>
+              <text x="160" y="147" text-anchor="middle" font-size="18" font-weight="800" fill="#14532d" font-family="Cairo,'Noto Kufi Arabic',Tahoma,sans-serif">البنك الزراعي</text>
+              <g stroke="url(#goldB)" stroke-width="4" fill="none" stroke-linecap="round">
+                <path d="M40 258c-2-26 4-50 14-68"/><path d="M280 258c2-26-4-50-14-68"/>
+              </g>
+              <g fill="url(#goldB)">
+                <ellipse cx="43" cy="232" rx="5.5" ry="9" transform="rotate(-30 43 232)"/>
+                <ellipse cx="39" cy="212" rx="5.5" ry="9" transform="rotate(-26 39 212)"/>
+                <ellipse cx="45" cy="192" rx="5.5" ry="9" transform="rotate(-20 45 192)"/>
+                <ellipse cx="56" cy="176" rx="5.5" ry="9" transform="rotate(-12 56 176)"/>
+                <ellipse cx="277" cy="232" rx="5.5" ry="9" transform="rotate(30 277 232)"/>
+                <ellipse cx="281" cy="212" rx="5.5" ry="9" transform="rotate(26 281 212)"/>
+                <ellipse cx="275" cy="192" rx="5.5" ry="9" transform="rotate(20 275 192)"/>
+                <ellipse cx="264" cy="176" rx="5.5" ry="9" transform="rotate(12 264 176)"/>
               </g>
             </svg>
           </div>
