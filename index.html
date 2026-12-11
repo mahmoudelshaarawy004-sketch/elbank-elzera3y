@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14532d">
+<meta name="description" content="البنك الزراعي — لعبة بورد مصرية من لاعب لـ4 لاعبين مع بوتات">
+<title>البنك الزراعي</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png" type="image/png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="البنك الزراعي">
+<style>
+:root{
+  --green:#14532d; --green2:#1f6b3a; --green3:#2f8a4c;
+  --gold:#d99a2b; --gold2:#f0c05a;
+  --cream:#fdf7e7; --cream2:#f6ecd2;
+  --ink:#22301f; --ink2:#5a6b52;
+  --red:#c0392b;
+  --shadow:0 6px 18px rgba(20,50,30,.16);
+  --fs:clamp(13px,3.6vw,17px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  margin:0; font-family:'Cairo','Tajawal','Noto Kufi Arabic','Noto Sans Arabic',system-ui,-apple-system,'Segoe UI',Tahoma,Arial,sans-serif;
+  color:var(--ink); font-size:var(--fs);
+  background:radial-gradient(120% 80% at 50% -10%, #2f8a4c 0%, #14532d 55%, #0c3a1f 100%);
+  background-attachment:fixed; overscroll-behavior:none;
+  -webkit-user-select:none; user-select:none;
+}
+body::before{content:""; position:fixed; inset:0; pointer-events:none; opacity:.08;
+  background-image:repeating-linear-gradient(45deg,#fff 0 2px,transparent 2px 22px),repeating-linear-gradient(-45deg,#fff 0 2px,transparent 2px 22px);}
+#app{position:relative; min-height:100%; display:flex; flex-direction:column}
+.screen{display:none; flex:1; flex-direction:column; min-height:0}
+.screen.on{display:flex}
+
+button{font-family:inherit; font-size:inherit; cursor:pointer; border:0; background:none; color:inherit}
+.btn{display:flex; align-items:center; justify-content:center; gap:8px; padding:13px 18px; border-radius:14px; font-weight:800; font-size:1em;
+  background:linear-gradient(180deg,var(--gold2),var(--gold)); color:#3a2606;
+  box-shadow:0 4px 0 #a8741c, 0 8px 18px rgba(0,0,0,.18); transition:transform .08s, box-shadow .08s; width:100%;}
+.btn:active{transform:translateY(3px); box-shadow:0 1px 0 #a8741c, 0 4px 10px rgba(0,0,0,.18)}
+.btn.green{background:linear-gradient(180deg,#3ba55d,#227a41); color:#fff; box-shadow:0 4px 0 #14532d, 0 8px 18px rgba(0,0,0,.2)}
+.btn.ghost{background:rgba(255,255,255,.14); color:#fff; box-shadow:none; border:1.5px solid rgba(255,255,255,.35)}
+.btn.soft{background:#efe6cd; color:#3b4a34; box-shadow:0 3px 0 #cfc19c, 0 6px 14px rgba(0,0,0,.10)}
+.btn.small{padding:10px 14px; font-size:.9em; border-radius:12px}
+.btn[disabled]{opacity:.45; pointer-events:none}
+.btn .sv{width:20px;height:20px;flex:0 0 auto}
+
+#setup{padding:calc(12px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom)); gap:12px; justify-content:center; overflow-y:auto}
+.brand{text-align:center; color:#fff}
+.brand .logo{width:70px;height:70px;margin:0 auto 6px; display:grid; place-items:center;
+  background:radial-gradient(circle at 35% 30%, #fff6dd, #f0c05a 60%, #d99a2b); border-radius:50%;
+  box-shadow:0 8px 20px rgba(0,0,0,.28), inset 0 -4px 10px rgba(140,90,0,.25);}
+.brand h1{margin:0; font-size:clamp(25px,7.6vw,34px); font-weight:800; letter-spacing:-.5px; text-shadow:0 2px 10px rgba(0,0,0,.3)}
+.brand p{margin:3px 0 0; font-size:.82em; opacity:.85}
+.card{background:var(--cream); border-radius:16px; box-shadow:var(--shadow); padding:13px; border:1px solid rgba(255,255,255,.6)}
+.lbl{font-size:.8em; color:var(--ink2); font-weight:800; margin:0 0 7px; display:flex; justify-content:space-between; align-items:center}
+.lbl b{color:var(--green); font-size:1.1em}
+.seg{display:grid; grid-auto-flow:column; gap:5px; background:#e8dec4; padding:4px; border-radius:12px}
+.seg button{padding:9px 4px; border-radius:9px; font-weight:800; color:var(--ink2)}
+.seg button.on{background:#fff; color:var(--green); box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.seg button:disabled{opacity:.32}
+#seats{display:flex; flex-direction:column; gap:7px; margin-top:11px}
+.seat{display:flex; align-items:center; gap:8px; background:#fff; border-radius:12px; padding:7px 8px; border:1.5px solid #e3d9bd}
+.seat .dot{width:13px;height:13px;border-radius:50%; flex:0 0 auto; box-shadow:0 0 0 3px rgba(0,0,0,.05)}
+.seat input{flex:1; min-width:0; border:0; background:transparent; font-family:inherit; font-size:.95em; font-weight:800;
+  color:var(--ink); padding:6px 2px; border-bottom:1.5px dashed transparent; -webkit-user-select:text; user-select:text}
+.seat input:focus{outline:none; border-bottom-color:var(--gold)}
+.seat .kind{font-size:.72em; font-weight:800; color:var(--ink2); background:#efe6cd; border-radius:8px; padding:4px 7px; flex:0 0 auto}
+.seat.bot .kind{background:#e6ecf5; color:#2e5a80}
+.hint{font-size:.76em; color:var(--ink2); margin-top:8px; line-height:1.55}
+#startBtn{margin-top:12px}
+.row2{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px}
+.foot{text-align:center; color:rgba(255,255,255,.6); font-size:.72em}
+
+#game{padding:calc(5px + env(safe-area-inset-top)) 7px calc(5px + env(safe-area-inset-bottom)); gap:5px}
+#strip{display:flex; gap:5px; overflow-x:auto; padding:1px; scrollbar-width:none}
+#strip::-webkit-scrollbar{display:none}
+.pl{flex:1 0 auto; min-width:70px; background:rgba(255,255,255,.13); border-radius:10px; padding:4px 6px; color:#fff;
+  border:1.5px solid transparent; transition:.2s; position:relative}
+.pl.turn{background:var(--cream); color:var(--ink); border-color:var(--gold); box-shadow:0 4px 12px rgba(0,0,0,.25)}
+.pl.out{opacity:.38}
+.pl .nm{display:flex; align-items:center; gap:4px; font-size:.72em; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.pl .nm i{width:8px;height:8px;border-radius:50%; flex:0 0 auto}
+.pl .mny{font-size:.82em; font-weight:800; font-variant-numeric:tabular-nums}
+.pl .tag{position:absolute; top:2px; left:4px; font-size:.52em; opacity:.65; font-weight:800}
+
+#boardWrap{display:grid; place-items:center; flex:1; min-height:0}
+#board{width:min(100%, calc(100vh - 232px)); aspect-ratio:1/1; max-width:560px;
+  display:grid; grid-template-columns:repeat(10,1fr); grid-template-rows:repeat(10,1fr);
+  background:linear-gradient(160deg,#e9dcbb,#d9c99f); border-radius:13px; padding:3px; gap:1.5px;
+  box-shadow:0 10px 30px rgba(0,0,0,.35), inset 0 0 0 3px #14532d; position:relative}
+.cell{position:relative; border-radius:4px; background:#fdfaf0; overflow:hidden;
+  display:flex; flex-direction:column; align-items:center; justify-content:flex-start;
+  padding:1px 1px 0; gap:0; border:1px solid rgba(20,50,30,.13); text-align:center; font-weight:800; line-height:1.02; color:var(--ink)}
+.cell .band{position:absolute; top:0; right:0; left:0; height:5px}
+.cell .ic{display:flex;align-items:center;justify-content:center;line-height:1}
+.cell .ic svg{width:1em;height:1em;display:block;fill:currentColor}
+.cell.spec .ic{color:#7d8a72;opacity:.75;margin-top:3px;font-size:clamp(7px,2vw,11px)}
+.cell.corner .ic{font-size:clamp(9px,2.6vw,14px);color:#f0c05a;margin-bottom:1px}
+.cell .cn{font-size:clamp(5.2px,1.5vw,7.8px); margin-top:6px; padding:0 1px; overflow:hidden;
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; word-break:break-word}
+.cell .cp{font-size:clamp(4.8px,1.3vw,6.8px); color:var(--ink2); font-variant-numeric:tabular-nums; margin-top:auto; padding-bottom:1px}
+.cell.corner{background:linear-gradient(160deg,#1f6b3a,#0f4024); color:#f6ecd2; justify-content:center; border-color:rgba(0,0,0,.25)}
+.cell.corner .cn{margin:0; font-size:clamp(5.4px,1.55vw,8px); -webkit-line-clamp:3}
+.cell.corner .ic{font-size:clamp(9px,2.6vw,14px); line-height:1.1; margin-bottom:1px}
+.cell.spec{background:#f2ead4}
+.cell.trans{background:#eef3ea}
+.cell.trans .ic{color:#3f6b4a;font-size:clamp(8px,2.2vw,12px);margin-top:3px}
+.cell.trans .cn{margin-top:1px;color:#24402c}
+.cell.trans.owned{background:#f6fbf3}
+.cell.owned{background:#fffdf6}
+.cell .lv{position:absolute; bottom:1px; right:1px; left:1px; display:flex; gap:1px; justify-content:center}
+.cell .lv i{width:3.6px;height:3.6px;border-radius:1px;background:var(--green3); box-shadow:0 0 0 .5px rgba(0,0,0,.15)}
+.cell .toks{position:absolute; inset:auto 0 1px 0; display:flex; flex-wrap:wrap; justify-content:center; gap:1px}
+.tok{width:8px;height:8px;border-radius:50%; box-shadow:0 0 0 1.4px #fff, 0 1px 3px rgba(0,0,0,.45); transition:transform .12s}
+.tok.hop{transform:scale(1.6)}
+
+#center{grid-column:2 / span 8; grid-row:2 / span 8; border-radius:9px; padding:6px 5px;
+  background:radial-gradient(circle at 50% 0%, #1f6b3a, #0f4024 70%); color:#fff;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
+  box-shadow:inset 0 0 0 2px rgba(240,192,90,.32); overflow:hidden}
+#center .ctitle{font-size:clamp(9.5px,2.7vw,14px); font-weight:800; color:#f6ecd2; display:flex; align-items:center; gap:4px; letter-spacing:-.2px}
+#center .ctitle svg{width:1.1em;height:1.1em}
+#dice{display:flex; gap:6px; margin:1px 0}
+.die{width:clamp(26px,7.6vw,38px); aspect-ratio:1/1; border-radius:8px; background:linear-gradient(160deg,#fffdf6,#efe3c4);
+  box-shadow:0 3px 8px rgba(0,0,0,.3), inset 0 -2px 0 rgba(0,0,0,.08);
+  display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(3,1fr); padding:12%; gap:3%}
+.die i{border-radius:50%; background:#1a2c1e; opacity:0}
+.die i.on{opacity:1}
+.die.roll{animation:sh .26s linear infinite}
+@keyframes sh{0%{transform:rotate(0) translateY(0)}25%{transform:rotate(-9deg) translateY(-3px)}50%{transform:rotate(7deg) translateY(1px)}75%{transform:rotate(-4deg) translateY(-2px)}100%{transform:rotate(0)}}
+#center .who{font-size:clamp(9px,2.4vw,12.5px); font-weight:800; text-align:center; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+#center .who b{color:var(--gold2)}
+#logline{font-size:clamp(8px,2.15vw,11px); color:#e8dfc6; text-align:center; min-height:2.5em; display:flex; align-items:center; padding:0 2px; line-height:1.3}
+#rollBtn{width:auto; padding:9px 14px; font-size:clamp(9.5px,2.7vw,13px); border-radius:11px}
+#rollBtn .sv{width:1em;height:1em}
+#bankPot{font-size:clamp(7.5px,2vw,10.5px); color:var(--gold2); font-weight:800; display:flex; align-items:center; gap:4px}
+
+#logBox{background:rgba(0,0,0,.20); border-radius:12px; padding:6px 9px; color:#dce7d6; font-size:clamp(8.5px,2.2vw,11.5px); line-height:1.5; display:flex; flex-direction:column; gap:1px; border:1px solid rgba(255,255,255,.07); min-height:calc(3.2em + 12px)}
+#logBox div{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+#logBox div:first-child{color:#fff; font-weight:800}
+#logBox div:nth-child(n+2){opacity:.62}
+#tools{display:flex; gap:6px; align-items:center; justify-content:center; padding:1px 2px 0}
+.iconbtn{display:flex; align-items:center; gap:5px; padding:8px 11px; border-radius:11px; background:rgba(255,255,255,.13);
+  color:#fff; font-size:.75em; font-weight:800; border:1px solid rgba(255,255,255,.2)}
+.iconbtn svg{width:15px;height:15px}
+
+#sheet{position:fixed; inset:0; z-index:50; display:none}
+#sheet.on{display:block}
+#sheet .veil{position:absolute; inset:0; background:rgba(8,25,15,.62); animation:fade .18s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+#sheet .panel{position:absolute; left:0; right:0; bottom:0; background:var(--cream); color:var(--ink);
+  border-radius:20px 20px 0 0; padding:14px 15px calc(14px + env(safe-area-inset-bottom));
+  box-shadow:0 -8px 30px rgba(0,0,0,.35); animation:up .22s cubic-bezier(.2,.9,.3,1); max-height:88vh; overflow:auto}
+@keyframes up{from{transform:translateY(60px); opacity:.4}to{transform:translateY(0); opacity:1}}
+#sheet h3{margin:0 0 3px; font-size:1.1em; font-weight:800; display:flex; align-items:center; gap:7px}
+#sheet h3 .sw{width:12px;height:12px;border-radius:4px; flex:0 0 auto}
+#sheet .body{margin:5px 0 11px; line-height:1.6; font-size:.92em; color:#33422e}
+#sheet .acts{display:flex; flex-direction:column; gap:7px}
+.renttbl{width:100%; border-collapse:collapse; font-size:.84em; margin:5px 0 2px}
+.renttbl td{padding:3px 2px; border-bottom:1px dashed #e0d6b8}
+.renttbl td:last-child{text-align:left; font-weight:800; font-variant-numeric:tabular-nums}
+.renttbl tr.now td{background:#fff6dd; font-weight:800}
+.mono{font-variant-numeric:tabular-nums; font-weight:800}
+
+#over{padding:calc(18px + env(safe-area-inset-top)) 16px calc(14px + env(safe-area-inset-bottom)); justify-content:center; gap:11px; color:#fff; overflow-y:auto}
+#over .trophy{text-align:center}
+#over h2{margin:0; text-align:center; font-size:1.5em}
+.rank{display:flex; align-items:center; gap:8px; background:rgba(255,255,255,.12); padding:9px 11px; border-radius:11px; margin-bottom:6px}
+.rank .pos{width:23px;height:23px;border-radius:50%; background:var(--gold); color:#3a2606; display:grid; place-items:center; font-weight:900; font-size:.78em}
+.rank .nm{flex:1; font-weight:800; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.rank .mm{font-variant-numeric:tabular-nums; font-weight:800}
+
+#toast{position:fixed; top:calc(8px + env(safe-area-inset-top)); left:50%; transform:translate(-50%,-160%);
+  background:#12351f; color:#fff; padding:9px 15px; border-radius:26px; font-weight:800; font-size:.82em;
+  box-shadow:0 8px 22px rgba(0,0,0,.35); z-index:60; transition:transform .28s cubic-bezier(.2,.9,.3,1);
+  max-width:92vw; text-align:center; pointer-events:none}
+#toast.on{transform:translate(-50%,0)}
+@media (max-height:700px){#board{width:min(100%, calc(100vh - 205px))} #center{gap:2px} #logline{min-height:2.1em}}
+@media (min-width:760px){#board{width:min(88vh,560px)}}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <section id="setup" class="screen on">
+    <div class="brand">
+      <div class="logo">
+        <svg viewBox="0 0 64 64" width="44" height="44" fill="none" stroke="#14532d" stroke-width="3.4" stroke-linecap="round">
+          <path d="M32 56V22"/>
+          <path d="M32 30c-8 0-13-5-13-12 8 0 13 4 13 12z" fill="#2f8a4c" stroke="none"/>
+          <path d="M32 42c9 0 14-5 14-13-9 0-14 5-14 13z" fill="#4f9d5d" stroke="none"/>
+          <path d="M32 22c-4-3-5-8-3-13 4 2 6 6 5 11" fill="#f0c05a" stroke="none"/>
+        </svg>
+      </div>
+      <h1>البنك الزراعي</h1>
+      <p>لعبة بورد مصرية · من لاعب لـ4 · بالعربي</p>
+    </div>
+
+    <div class="card">
+      <div class="lbl"><span>لاعبين حقيقيين</span><b id="cntLbl">1</b></div>
+      <div class="seg" id="segHumans">
+        <button data-n="1" class="on">1</button><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button>
+      </div>
+      <div class="lbl" style="margin-top:11px"><span>بوتات</span><b id="botLbl">3</b></div>
+      <div class="seg" id="segBots">
+        <button data-n="0">0</button><button data-n="1">1</button><button data-n="2">2</button><button data-n="3" class="on">3</button><button data-n="4">4</button>
+      </div>
+      <div id="seats"></div>
+      <div class="hint" id="seatHint"></div>
+      <button class="btn" id="startBtn">
+        <svg class="sv" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        يلا نلعب
+      </button>
+      <div class="row2">
+        <button class="btn small ghost" id="resumeBtn" style="color:var(--green);border-color:#cbbf9c;background:#fff">كمّل اللي فات</button>
+        <button class="btn small ghost" id="rulesBtn" style="color:var(--green);border-color:#cbbf9c;background:#fff">إزاي نلعب؟</button>
+      </div>
+    </div>
+    <div class="foot">بتلعبوا على تليفون واحد — كل واحد بيلعب دوره</div>
+  </section>
+
+  <section id="game" class="screen">
+    <div id="strip"></div>
+    <div id="boardWrap">
+      <div id="board">
+        <div id="center">
+          <div class="ctitle">
+            <svg viewBox="0 0 64 64" fill="none" stroke="#f0c05a" stroke-width="4" stroke-linecap="round"><path d="M32 56V22"/><path d="M32 30c-8 0-13-5-13-12 8 0 13 4 13 12z" fill="#4f9d5d" stroke="none"/><path d="M32 42c9 0 14-5 14-13-9 0-14 5-14 13z" fill="#7fbf69" stroke="none"/></svg>
+            البنك الزراعي
+          </div>
+          <div class="who" id="who">—</div>
+          <div id="dice"></div>
+          <button class="btn" id="rollBtn">ارمي الزهر</button>
+          <div id="logline"></div>
+          <div id="bankPot"></div>
+        </div>
+      </div>
+    </div>
+    <div id="logBox"></div>
+    <div id="tools">
+      <button class="iconbtn" id="propsBtn">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h7v7H4V4zm9 0h7v7h-7V4zM4 13h7v7H4v-7zm9 0h7v7h-7v-7z"/></svg>
+        الأملاك
+      </button>
+      <button class="iconbtn" id="rulesBtn2">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-2h2v2zm1.8-6.2-.9.9c-.6.6-.9 1.1-.9 2.3h-2v-.5c0-.9.4-1.7 1-2.3l1.2-1.2c.3-.3.5-.7.5-1.2a2 2 0 1 0-4 0H8a4 4 0 1 1 8 0c0 .8-.3 1.5-.8 2z"/></svg>
+        القواعد
+      </button>
+      <button class="iconbtn" id="menuBtn">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 6h16v2H4V6zm0 5h16v2H4v-2zm0 5h16v2H4v-2z"/></svg>
+        القائمة
+      </button>
+    </div>
+  </section>
+
+  <section id="over" class="screen">
+    <div class="trophy">
+      <svg viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="#f0c05a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 10h24v14a12 12 0 0 1-24 0V10z" fill="#d99a2b" fill-opacity=".25"/>
+        <path d="M20 14h-6a6 6 0 0 0 6 8M44 14h6a6 6 0 0 1-6 8"/>
+        <path d="M32 36v10M24 50h16"/>
+      </svg>
+    </div>
+    <h2 id="overTitle">خلصت اللعبة</h2>
+    <div id="ranks"></div>
+    <button class="btn" id="againBtn">لعبة جديدة</button>
+    <button class="btn ghost" id="homeBtn">الشاشة الرئيسية</button>
+  </section>
+
+</div>
+
+<div id="sheet"><div class="veil"></div><div class="panel"><div id="sheetIn"></div></div></div>
+<div id="toast"></div>
+<script>
+'use strict';
+/* ============================================================
+   البنك الزراعي — لعبة بورد مصرية
+   أسماء الأراضي: من ترتيب اللي المستخدم بعتهم.
+   عشان تغيّر اسم أي أرض: غيّر الاسم في PLACES بنفس الترتيب.
+   ============================================================ */
+
+/* ---------- أسماء الأراضي (22 أرض) ---------- */
+const PLACES = [
+  'عزبة السوق','العزبة الجديدة','لقانة','أرمنت','دمنهور','كفر سعد','كفر الدوار','كفر صقر',
+  'الزاوية','أبو تيج','طما','المريوطية','إدفو','أبو تشت','جوص',
+  'دشنا','ساحل سليم','أبنوب','كفر البطيخ','جمصة','رأس البر','طنطا'
+];
+const PRICES = [60,70,80,90,100,110,130,140,150,160,180,190,200,220,230,240,260,280,300,320,350,400];
+const GROUP_OF = [0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5];
+const GROUPS = [
+  {c:'#8a5a2b', n:'بني'},
+  {c:'#4f9d5d', n:'أخضر'},
+  {c:'#2e7ba6', n:'أزرق'},
+  {c:'#d98324', n:'برتقالي'},
+  {c:'#c0392b', n:'أحمر'},
+  {c:'#8e5db3', n:'بنفسجي'}
+];
+
+/* ---------- البورد (32 خانة) ---------- */
+const LAYOUT = [
+  {t:'start'},
+  {p:1},{p:2},{p:3},{t:'chance'},{p:4},{p:5},{p:6},{p:7},
+  {t:'jail'},
+  {p:8},{p:9},{t:'transport',k:101,ic:'ship'},{p:10},{p:11},{t:'bank'},{p:12},{p:13},
+  {t:'bankcorner'},
+  {p:14},{p:15},{t:'transport',k:102,ic:'train'},{p:16},{p:17},{t:'tax',amount:150},{p:18},{p:19},
+  {t:'gotojail'},
+  {p:20},{p:21},{t:'transport',k:103,ic:'bulb'},{p:22},{t:'transport',k:104,ic:'plane'},
+  {t:'bank'},{t:'reward',amount:200},{t:'chance'}
+];
+const NAMES = {start:'البداية', jail:'السجن', bankcorner:'البنك الزراعي', gotojail:'اذهب للسجن',
+  chance:'بختك', bank:'قرار البنك', tax:'ضريبة المحصول', reward:'مكافأة البنك'};
+const TNAMES = {101:'ميناء دمياط', 102:'محطة رمسيس', 103:'محطة الكهرباء', 104:'مطار القاهرة'};
+const TKEYS = [101,102,103,104];
+const TRENT = [0,25,50,100,200];
+const BOARD = LAYOUT.map((c)=>{
+  if(c.p){
+    const k = c.p;
+    return {t:'p', k:k, n:PLACES[k-1], price:PRICES[k-1], g:GROUP_OF[k-1]};
+  }
+  if(c.t === 'transport'){
+    return {t:'t', k:c.k, ic:c.ic, n:TNAMES[c.k], price:200};
+  }
+  return Object.assign({n:NAMES[c.t]}, c);
+});
+
+/* ---------- أدوات ---------- */
+const $ = (id)=>document.getElementById(id);
+const sleep = (ms)=>new Promise(r=>setTimeout(r,ms));
+const money = (n)=>Number(n).toLocaleString('en-US');
+const esc = (s)=>String(s).replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const PCOLORS = ['#e74c3c','#2e7ba6','#f1c40f','#2ecc71'];
+const START_CASH = 1500;
+
+/* ---------- الحالة ---------- */
+const S = {
+  players:[], turn:0, props:{}, pot:0, over:false, dice:[1,1],
+  started:false, round:1, awaiting:false
+};
+let rollWaiter = null;
+let sheetOpen = false;
+
+const cur = ()=>S.players[S.turn];
+const byId = (id)=>S.players.find(p=>p.id===id);
+const propDef = (k)=>BOARD.find(c=>c.t==='p' && c.k===k);
+const ownedKeys = (pid)=>Object.keys(S.props).filter(k=>S.props[k].o===pid).map(Number);
+const groupKeys = (g)=>BOARD.filter(c=>c.t==='p' && c.g===g).map(c=>c.k);
+const ownsGroup = (pid,g)=>groupKeys(g).every(k=>S.props[k].o===pid);
+function tCount(pid){ return TKEYS.filter(k=>S.props[k] && S.props[k].o === pid).length; }
+function tRent(c, ownerId){
+  if(!ownerId) return TRENT[1];
+  return TRENT[Math.max(1, tCount(ownerId))];
+}
+function rentOf(c, lv, full){
+  if(c.t === 't') return tRent(c, S.props[c.k].o);
+  if(lv===0) return Math.round(c.price*0.1)*(full?2:1);
+  return Math.round(c.price*0.5*Math.pow(1.9, lv-1));
+}
+const upCost = (c)=>Math.round(c.price*0.5);
+
+/* ---------- شيت ---------- */
+function showSheet(opt){
+  return new Promise((res)=>{
+    sheetOpen = true;
+    const wrap = $('sheet'), el = $('sheetIn');
+    let h = '';
+    if(opt.title){
+      h += '<h3>'+(opt.sw?'<span class="sw" style="background:'+opt.sw+'"></span>':'')+opt.title+'</h3>';
+    }
+    if(opt.body) h += '<div class="body">'+opt.body+'</div>';
+    const btns = opt.buttons || [{label:'تمام', v:true, cls:'green'}];
+    h += '<div class="acts">';
+    btns.forEach((b,i)=>{ h += '<button class="btn '+(b.cls||'')+'" data-si="'+i+'">'+b.label+'</button>'; });
+    h += '</div>';
+    el.innerHTML = h;
+    wrap.classList.add('on');
+    el.querySelectorAll('[data-si]').forEach((b)=>{
+      b.onclick = ()=>{ wrap.classList.remove('on'); sheetOpen = false; res(btns[+b.dataset.si].v); };
+    });
+  });
+}
+function closeSheet(){ $('sheet').classList.remove('on'); sheetOpen = false; }
+
+let toastT = null;
+function toast(msg){
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(toastT);
+  toastT = setTimeout(()=>t.classList.remove('on'), 1900);
+}
+
+/* ---------- سجل ---------- */
+let lastLog = '';
+const LOGLINES = [];
+function log(msg){
+  lastLog = msg;
+  LOGLINES.unshift(msg);
+  if(LOGLINES.length > 4) LOGLINES.pop();
+  const l = $('logline'); if(l) l.textContent = msg;
+  const box = $('logBox');
+  if(box) box.innerHTML = LOGLINES.map(m=>'<div>'+esc(m)+'</div>').join('');
+}
+
+/* ---------- البورد على الشاشة ---------- */
+const cells = [];
+function cellPos(i){
+  if(i <= 9)  return {r:9, c:9-i};
+  if(i <= 18) return {r:9-(i-9), c:0};
+  if(i <= 27) return {r:0, c:i-18};
+  return {r:i-27, c:9};
+}
+const ICONS = {
+  start:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 3h11l3 4-3 4H5v10H3V3h2z"/></svg>',
+  jail:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 3h16v2H4V3zm1 4h2v12H5V7zm6 0h2v12h-2V7zm6 0h2v12h-2V7zM4 19h16v2H4v-2z"/></svg>',
+  bankcorner:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 2 7v2h20V7L12 2zM4 11v7H2v2h20v-2h-2v-7h-3v7h-3v-7h-3v7H9v-7H4z"/></svg>',
+  gotojail:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h9v2H6v12h7v2H4V4zm12 3 5 5-5 5v-3h-5v-4h5V7z"/></svg>',
+  chance:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-2h2v2zm1.8-6.2-.9.9c-.6.6-.9 1.1-.9 2.3h-2v-.5c0-.9.4-1.7 1-2.3l1.2-1.2c.3-.3.5-.7.5-1.2a2 2 0 1 0-4 0H8a4 4 0 1 1 8 0c0 .8-.3 1.5-.8 2z"/></svg>',
+  bank:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 2 7v2h20V7L12 2zM4 11v7H2v2h20v-2h-2v-7h-3v7h-3v-7h-3v7H9v-7H4z"/></svg>',
+  tax:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h16v3H4V4zm0 5h16v11H4V9zm3 3v5h10v-5H7z"/></svg>',
+  reward:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 9.2 8.6 2 9.3l5.5 4.7L5.8 21 12 17.3 18.2 21l-1.7-7L22 9.3l-7.2-.7L12 2z"/></svg>',
+  ship:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 21c-1.4 0-2.8-.5-4-1.3-2.4 1.6-5.6 1.6-8 0C6.8 20.5 5.4 21 4 21H2v2h2c1.4 0 2.8-.4 4-1.1 2.4 1.5 5.6 1.5 8 0 1.2.7 2.6 1.1 4 1.1h2v-2h-2zM3.9 18h16.2l1.4-5H20l-2-5h-5V3H11v5H6L4 13H2.5l1.4 5z"/></svg>',
+  train:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 15.5V6a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v9.5a2.5 2.5 0 0 1-2.5 2.5L19 20v1h-2l-2-2H9l-2 2H5v-1l1.5-1.5A2.5 2.5 0 0 1 4 15.5zM6 6v5h12V6H6zm2 10a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm8 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/></svg>',
+  bulb:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 21h6v-1.5H9V21zm3-19a7 7 0 0 0-4 12.74V17h8v-2.26A7 7 0 0 0 12 2z"/></svg>',
+  plane:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>'
+};
+function buildBoard(){
+  const b = $('board');
+  BOARD.forEach((c,i)=>{
+    const pos = cellPos(i);
+    const el = document.createElement('button');
+    el.style.gridRow = pos.r+1;
+    el.style.gridColumn = pos.c+1;
+    el.dataset.i = i;
+    let cls = 'cell';
+    if(['start','jail','bankcorner','gotojail'].includes(c.t)) cls += ' corner';
+    else if(c.t !== 'p') cls += ' spec';
+    el.className = cls;
+    let h = '';
+    if(c.t === 'p'){
+      h += '<span class="band" style="background:'+GROUPS[c.g].c+'"></span>';
+      h += '<span class="cn">'+esc(c.n)+'</span>';
+      h += '<span class="cp">'+money(c.price)+'</span>';
+      h += '<span class="lv"></span>';
+    } else if(c.t === 't'){
+      el.classList.add('trans');
+      h += '<span class="ic">'+ICONS[c.ic]+'</span>';
+      h += '<span class="cn">'+esc(c.n)+'</span>';
+      h += '<span class="cp">'+money(c.price)+'</span>';
+    } else {
+      h += '<span class="ic">'+ICONS[c.t]+'</span>';
+      h += '<span class="cn">'+esc(c.n)+'</span>';
+    }
+    h += '<span class="toks"></span>';
+    el.innerHTML = h;
+    el.onclick = ()=>openCell(i);
+    b.appendChild(el);
+    cells[i] = el;
+  });
+}
+
+function renderBoard(){
+  BOARD.forEach((c,i)=>{
+    const el = cells[i];
+    if(!el || (c.t !== 'p' && c.t !== 't')) return;
+    const st = S.props[c.k];
+    el.classList.toggle('owned', !!st.o);
+    if(st.o){
+      const p = byId(st.o);
+      el.style.boxShadow = 'inset 0 0 0 2.5px '+(p?p.color:'#999');
+    } else el.style.boxShadow = '';
+    const lvEl = el.querySelector('.lv');
+    if(lvEl) lvEl.innerHTML = st.lv ? '<i></i>'.repeat(st.lv) : '';
+  });
+}
+
+function renderTokens(){
+  BOARD.forEach((c,i)=>{ const t = cells[i] && cells[i].querySelector('.toks'); if(t) t.innerHTML = ''; });
+  S.players.forEach(p=>{
+    if(p.out) return;
+    const t = cells[p.pos] && cells[p.pos].querySelector('.toks');
+    if(!t) return;
+    const d = document.createElement('span');
+    d.className = 'tok';
+    d.style.background = p.color;
+    d.title = p.name;
+    t.appendChild(d);
+  });
+}
+
+function renderStrip(){
+  const st = $('strip');
+  st.innerHTML = S.players.map((p,i)=>{
+    const on = i === S.turn && !S.over;
+    return '<div class="pl'+(on?' turn':'')+(p.out?' out':'')+'">'+
+      (p.jailed?'<span class="tag">حجز</span>':'')+
+      '<div class="nm"><i style="background:'+p.color+'"></i>'+esc(p.name)+'</div>'+
+      '<div class="mny">'+money(p.cash)+' <span style="font-size:.7em;opacity:.7">ج.م</span></div>'+
+    '</div>';
+  }).join('');
+}
+
+const PIPS = {1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+function dieHTML(n, cls){
+  let h = '<div class="die '+(cls||'')+'" data-n="'+n+'">';
+  for(let i=0;i<9;i++) h += '<i class="'+(PIPS[n].includes(i)?'on':'')+'"></i>';
+  return h+'</div>';
+}
+function renderDice(a, b, rolling){
+  $('dice').innerHTML = dieHTML(a, rolling?'roll':'') + dieHTML(b, rolling?'roll':'');
+}
+async function animateDice(d){
+  renderDice(1+Math.floor(Math.random()*6), 1+Math.floor(Math.random()*6), true);
+  const t0 = Date.now();
+  while(Date.now() - t0 < 420){
+    renderDice(1+Math.floor(Math.random()*6), 1+Math.floor(Math.random()*6), true);
+    await sleep(70);
+  }
+  renderDice(d[0], d[1], false);
+  await sleep(120);
+}
+
+function renderCenter(){
+  const p = cur();
+  const who = $('who');
+  if(!S.players.length){ who.textContent = '—'; }
+  else who.innerHTML = 'الدور على <b>'+esc(p.name)+'</b>';
+  $('bankPot').textContent = 'الجولة ' + S.round + ' · خزنة البنك ' + money(S.pot) + ' ج.م';
+  const rb = $('rollBtn');
+  rb.disabled = !(S.awaiting && p && !p.bot && !S.over);
+  $('logline').textContent = lastLog;
+}
+function renderAll(){ renderStrip(); renderBoard(); renderTokens(); renderCenter(); }
+
+/* ================= الكروت ================= */
+const CHANCE = [
+  {t:'البنك الزراعي صرف لك دعم للمحصول: +200', cash:200},
+  {t:'الموتور باظ والمكنة عايزة تصليح: -150', cash:-150},
+  {t:'السوق شاطر النهاردة — كل لاعب يدفعلك 50', each:50},
+  {t:'ضريبة مفاجئة على الأرض: -100', cash:-100},
+  {t:'روح للبداية واستلم 400', moveTo:0},
+  {t:'اتقبض عليك وانت بتبيع من غير ترخيص — روح الحجز', jail:true},
+  {t:'معاك كارت خروج من الحجز — احتفظ بيه', card:1},
+  {t:'الحصاد زاد الخير: +300', cash:300},
+  {t:'الجاموسة عيّت والدكتور خد 200', cash:-200},
+  {t:'أرضك اتأجرت لموسم كامل: +150', cash:150},
+  {t:'غلطة في الحسابات في البنك: -75', cash:-75},
+  {t:'جبت تمويل من الجمعية الزراعية: +120', cash:120},
+  {t:'اتقدمت 3 خطوات', moveBy:3},
+  {t:'غرامة تأخير في الري: -90', cash:-90}
+];
+const BANKC = [
+  {t:'فوايد على حسابك في البنك الزراعي: +120', cash:120},
+  {t:'قسط التراكتور اتأخر: -180', cash:-180},
+  {t:'صاحبك سلفك 80 لحد آخر الشهر: +80', cash:80},
+  {t:'تأمين المحصول صرف تعويض: +250', cash:250},
+  {t:'رخصة الري السنوية: -90', cash:-90},
+  {t:'الجمعية الزراعية حصّلت من الكل 30 لصالحك', each:30},
+  {t:'هدية من أهل البلد: +100', cash:100},
+  {t:'عربية النقل عطلت في الطريق: -140', cash:-140},
+  {t:'كسبت قضية أرض: +200', cash:200},
+  {t:'غرامة سماد مغشوش: -110', cash:-110},
+  {t:'معاك كارت خروج من الحجز — احتفظ بيه', card:1},
+  {t:'روح للبنك الزراعي وخد اللي في الخزنة', moveTo:18}
+];
+
+/* ================= الفلوس ================= */
+function gain(p, n){ p.cash += n; }
+
+async function charge(p, amount, to){
+  if(amount <= 0) return true;
+  if(p.cash < amount){
+    const owned = ownedKeys(p.id).sort((a,b)=>propDef(a).price - propDef(b).price);
+    for(const k of owned){
+      if(p.cash >= amount) break;
+      const def = propDef(k);
+      const val = Math.round(def.price*0.5*(1 + S.props[k].lv*0.6));
+      p.cash += val;
+      S.props[k] = {o:null, lv:0};
+      log(p.name+' باع '+def.n+' بـ '+money(val)+' ج.م عشان يسدّد');
+      renderAll();
+      await sleep(260);
+    }
+  }
+  if(p.cash >= amount){
+    p.cash -= amount;
+    if(to) to.cash += amount; else S.pot += amount;
+    renderAll();
+    return true;
+  }
+  const paid = p.cash;
+  p.cash = 0;
+  if(to) to.cash += paid; else S.pot += paid;
+  p.out = true;
+  Object.keys(S.props).forEach(k=>{ if(S.props[k].o === p.id) S.props[k] = {o:null, lv:0}; });
+  toast(p.name+' أفلس وخرج من اللعبة');
+  log(p.name+' مش قادر يدفع — خرج من اللعبة');
+  checkOver(); renderAll(); save();
+  return false;
+}
+
+function checkOver(){
+  const alive = S.players.filter(p=>!p.out);
+  if(alive.length <= 1) S.over = true;
+}
+
+/* ================= الحجز ================= */
+function sendToJail(p){
+  p.pos = 9; p.jailed = true; p.jailTurns = 0;
+  log(p.name+' رايح الحجز');
+  toast(p.name+' في الحجز');
+  renderAll();
+}
+
+/* ================= الزهر ================= */
+function waitRoll(){
+  return new Promise((res)=>{
+    rollWaiter = res;
+    S.awaiting = true;
+    renderCenter();
+  });
+}
+async function rollDice(p){
+  if(p.bot) await sleep(430);
+  else await waitRoll();
+  S.awaiting = false;
+  renderCenter();
+  const d = [1+Math.floor(Math.random()*6), 1+Math.floor(Math.random()*6)];
+  await animateDice(d);
+  S.dice = d;
+  log(p.name+' رمى '+d[0]+' و '+d[1]);
+  return d;
+}
+async function moveSteps(p, steps){
+  for(let i=0;i<steps;i++){
+    p.pos = (p.pos+1) % BOARD.length;
+    if(p.pos === 0 && i < steps-1){
+      p.cash += 200;
+      log(p.name+' عدّى البداية: +200');
+    }
+    renderTokens(); renderStrip();
+    await sleep(100);
+  }
+}
+
+/* ================= الخانات ================= */
+async function drawCard(p, deck, title, depth){
+  const card = deck[Math.floor(Math.random()*deck.length)];
+  log(title+': '+card.t);
+  if(p.bot){
+    toast(p.name+': '+card.t);
+    await sleep(950);
+  } else {
+    await showSheet({title:title, body:'<div style="font-size:1.06em;line-height:1.55">'+esc(card.t)+'</div>',
+      buttons:[{label:'تمام', v:true, cls:'green'}]});
+  }
+  await applyCard(p, card, depth);
+}
+
+async function applyCard(p, c, depth){
+  if(c.cash){
+    if(c.cash > 0){ gain(p, c.cash); }
+    else { await charge(p, -c.cash, null); if(p.out) return; }
+  }
+  if(c.each){
+    for(const q of S.players){
+      if(q === p || q.out) continue;
+      if(c.each > 0){ await charge(q, c.each, p); }
+      else { await charge(p, -c.each, q); if(p.out) return; }
+      await sleep(180);
+    }
+  }
+  if(c.card){ p.cards++; }
+  if(c.jail){ sendToJail(p); }
+  if(c.moveTo != null && depth < 3){
+    p.pos = c.moveTo; renderTokens(); renderAll();
+    await sleep(240);
+    await land(p, depth+1);
+  }
+  if(c.moveBy && depth < 3){
+    await moveSteps(p, c.moveBy);
+    await land(p, depth+1);
+  }
+  renderAll(); save();
+}
+
+function groupNote(c){
+  if(c.t === 't') return '<br><span style="font-size:.86em;opacity:.8">مواصلات — كل ما تجمع أكتر، الإيجار يزيد</span>';
+  const g = GROUPS[c.g];
+  const mine = groupKeys(c.g).filter(k=>S.props[k].o !== null).length;
+  return '<br><span style="font-size:.86em;opacity:.8">مجموعة '+g.n+' — '+mine+' من '+groupKeys(c.g).length+' مبيعة</span>';
+}
+
+async function resolveProp(p, c){
+  const st = S.props[c.k];
+  if(c.t === 't' && !st.o){
+    if(p.cash < c.price){ log(p.name+' مش معاه تمن '+c.n); return; }
+    let buy;
+    if(p.bot){ buy = botBuy(p, c); if(!buy) log(p.name+' ساب '+c.n); }
+    else {
+      buy = await showSheet({
+        title: esc(c.n), sw: '#3f6b4a',
+        body:'السعر <b class="mono">'+money(c.price)+'</b> ج.م<br>إيجارها بيزيد كل ما معاك مواصلات أكتر: '+
+             TRENT.slice(1).map(v=>money(v)).join(' / ')+' ج.م'+
+             '<br><span style="font-size:.86em;opacity:.8">معاك دلوقتي '+tCount(p.id)+' من 4</span>',
+        buttons:[{label:'اشتري بـ '+money(c.price), v:true, cls:'green'},{label:'سيبها', v:false, cls:'soft'}]
+      });
+    }
+    if(buy){
+      p.cash -= c.price; st.o = p.id; st.lv = 0;
+      log(p.name+' اشترى '+c.n+' بـ '+money(c.price)+' ج.م');
+      toast(p.name+' اشترى '+c.n);
+      if(tCount(p.id) === 4) log(p.name+' معاه كل المواصلات الأربعة — أعلى إيجار');
+      renderAll(); save(); await sleep(260);
+    }
+    return;
+  }
+  if(c.t === 't' && st.o === p.id){ return; }
+  if(!st.o){
+    if(p.cash < c.price){ log(p.name+' مش معاه تمن '+c.n); return; }
+    let buy;
+    if(p.bot){
+      buy = botBuy(p, c);
+      if(!buy) log(p.name+' ساب '+c.n);
+    } else {
+      buy = await showSheet({
+        title: esc(c.n), sw: GROUPS[c.g].c,
+        body:'السعر <b class="mono">'+money(c.price)+'</b> ج.م<br>الإيجار <b class="mono">'+money(rentOf(c,0,false))+'</b> ج.م (بيتضاعف لو معاك المجموعة كلها)'+groupNote(c),
+        buttons:[{label:'اشتري بـ '+money(c.price), v:true, cls:'green'},{label:'سيبها', v:false, cls:'soft'}]
+      });
+    }
+    if(buy){
+      p.cash -= c.price; st.o = p.id; st.lv = 0;
+      log(p.name+' اشترى '+c.n+' بـ '+money(c.price)+' ج.م');
+      toast(p.name+' اشترى '+c.n);
+      if(ownsGroup(p.id, c.g)) log(p.name+' بقى معاه كل مجموعة '+GROUPS[c.g].n+' — الإيجار اتدبل');
+      renderAll(); save(); await sleep(280);
+    }
+    return;
+  }
+  if(st.o === p.id){
+    if(!ownsGroup(p.id, c.g) || st.lv >= 4){
+      if(st.lv >= 4) log(c.n+' وصلت آخر مرحلة');
+      return;
+    }
+    const cost = upCost(c);
+    if(p.cash < cost){ log(p.name+' مش معاه يحسّن '+c.n); return; }
+    let up;
+    if(p.bot){
+      up = botUpgrade(p, c);
+      if(up) log(p.name+' حسّن '+c.n);
+    } else {
+      up = await showSheet({
+        title:'تحسين '+esc(c.n), sw: GROUPS[c.g].c,
+        body:'المرحلة <b class="mono">'+st.lv+'</b> من 4.<br>التحسين بـ <b class="mono">'+money(cost)+'</b> ج.م، والإيجار هيبقى <b class="mono">'+money(rentOf(c, st.lv+1, false))+'</b> ج.م',
+        buttons:[{label:'حسّن بـ '+money(cost), v:true, cls:'green'},{label:'لا، سيبه كده', v:false, cls:'soft'}]
+      });
+    }
+    if(up){ p.cash -= cost; st.lv++; log(p.name+' حسّن '+c.n+' ('+st.lv+'/4)'); renderAll(); save(); await sleep(220); }
+    return;
+  }
+  const owner = byId(st.o);
+  if(!owner || owner.out) return;
+  const full = ownsGroup(owner.id, c.g);
+  const rent = rentOf(c, st.lv, full);
+  log(p.name+' دفع '+money(rent)+' ج.م إيجار '+c.n+' لـ '+owner.name);
+  if(!p.bot) toast('إيجار '+money(rent)+' ج.م لـ '+owner.name);
+  await charge(p, rent, owner);
+}
+
+async function land(p, depth){
+  depth = depth || 0;
+  const c = BOARD[p.pos];
+  renderAll();
+  if(c.t === 'start'){ gain(p, 400); log(p.name+' واقف على البداية: +400'); toast(p.name+' خد 400 من البداية'); }
+  else if(c.t === 'jail'){ log(p.name+' في الحجز — مجرد زيارة'); }
+  else if(c.t === 'bankcorner'){
+    if(S.pot > 0){ gain(p, S.pot); log(p.name+' خد خزنة البنك الزراعي: '+money(S.pot)+' ج.م'); toast(p.name+' خد '+money(S.pot)+' ج.م من الخزنة'); S.pot = 0; }
+    else log(p.name+' في البنك الزراعي — الخزنة فاضية');
+  }
+  else if(c.t === 'gotojail'){ sendToJail(p); }
+  else if(c.t === 'tax'){ log('ضريبة '+money(c.amount)+' ج.م على '+p.name); await charge(p, c.amount, null); }
+  else if(c.t === 'reward'){ gain(p, c.amount); log(p.name+' خد مكافأة '+money(c.amount)+' ج.م'); toast(p.name+' خد '+money(c.amount)+' ج.م'); }
+  else if(c.t === 'chance'){ await drawCard(p, CHANCE, 'بختك', depth); }
+  else if(c.t === 'bank'){ await drawCard(p, BANKC, 'قرار البنك', depth); }
+  else if(c.t === 'p'){ await resolveProp(p, c); }
+  renderAll(); save();
+}
+
+/* ================= البوتات ================= */
+function botBuy(p, c){
+  const reserve = 260;
+  if(p.cash - c.price < reserve) return false;
+  const rest = groupKeys(c.g).filter(k=>k !== c.k);
+  const completes = rest.every(k=>S.props[k].o === p.id);
+  if(completes) return true;
+  return Math.random() < 0.82;
+}
+function botUpgrade(p, c){
+  const cost = upCost(c);
+  if(p.cash - cost < 420) return false;
+  return Math.random() < 0.62;
+}
+
+/* ================= الأدوار ================= */
+async function jailPhase(p){
+  if(!p.jailed) return {canRoll:true};
+  if(p.cards > 0){
+    p.cards--; p.jailed = false; p.jailTurns = 0;
+    log(p.name+' استخدم كارت الخروج من الحجز');
+    renderAll(); await sleep(320);
+    return {canRoll:true};
+  }
+  if(p.bot){
+    if(p.cash >= 520){
+      p.cash -= 100; p.jailed = false; p.jailTurns = 0;
+      log(p.name+' دفع 100 وخرج من الحجز');
+      renderAll(); await sleep(300);
+      return {canRoll:true};
+    }
+  } else {
+    const pay = await showSheet({
+      title:'انت في الحجز',
+      body:'تدفع <b class="mono">100</b> ج.م وتخرج، أو تجرب حظك بالزهر — لو جبت دبل تخرج ببلاش.',
+      buttons:[{label:'ادفع 100 واخرج', v:true, cls:'green'},{label:'جرب حظك بالزهر', v:false, cls:'soft'}]
+    });
+    if(pay){
+      await charge(p, 100, null);
+      if(p.out) return {canRoll:false};
+      p.jailed = false; p.jailTurns = 0;
+      log(p.name+' دفع 100 وخرج من الحجز');
+      return {canRoll:true};
+    }
+  }
+  const d = await rollDice(p);
+  if(d[0] === d[1]){
+    p.jailed = false; p.jailTurns = 0;
+    log(p.name+' جاب دبل وخرج من الحجز');
+    renderAll();
+    return {canRoll:true, dice:d};
+  }
+  p.jailTurns++;
+  if(p.jailTurns >= 3){
+    log('تلات أدوار في الحجز — '+p.name+' لازم يدفع 100');
+    await charge(p, 100, null);
+    if(p.out) return {canRoll:false};
+    p.jailed = false; p.jailTurns = 0;
+    return {canRoll:true, dice:d};
+  }
+  log(p.name+' لسه في الحجز ('+p.jailTurns+'/3)');
+  renderAll();
+  return {canRoll:false};
+}
+
+async function takeTurn(p){
+  const jp = await jailPhase(p);
+  if(!jp.canRoll || p.out) return;
+  let pre = jp.dice || null;
+  let doubles = 0;
+  while(true){
+    const d = pre || await rollDice(p);
+    pre = null;
+    await moveSteps(p, d[0]+d[1]);
+    if(p.out) return;
+    await land(p);
+    if(p.out || S.over) return;
+    if(d[0] === d[1]){
+      doubles++;
+      if(doubles >= 3){ toast(p.name+': تلات دبل — للحجز'); sendToJail(p); return; }
+      log(p.name+' جاب دبل — بيرمي تاني');
+      await sleep(340);
+      continue;
+    }
+    break;
+  }
+}
+
+function nextTurn(){
+  if(S.over) return;
+  S.turn = (S.turn+1) % S.players.length;
+  if(S.turn === 0) S.round++;
+  save();
+}
+
+async function loop(){
+  while(!S.over){
+    const p = cur();
+    if(!p){ break; }
+    if(p.out){ nextTurn(); continue; }
+    renderAll();
+    await takeTurn(p);
+    renderAll();
+    if(S.over) break;
+    nextTurn();
+    await sleep(260);
+  }
+  if(S.over) endGame();
+}
+
+/* ================= نهاية اللعبة ================= */
+function endGame(){
+  const ranked = S.players.slice().sort((a,b)=>{
+    if(a.out !== b.out) return a.out ? 1 : -1;
+    return b.cash - a.cash;
+  });
+  const winner = ranked[0];
+  $('overTitle').textContent = winner && !winner.out ? winner.name + ' كسب!' : 'خلصت اللعبة';
+  $('ranks').innerHTML = ranked.map((p,i)=>
+    '<div class="rank"><span class="pos">'+(i+1)+'</span>'+
+    '<span class="nm"><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:'+p.color+';margin-inline-end:6px"></i>'+esc(p.name)+'</span>'+
+    '<span class="mm">'+(p.out?'خرج':'')+' '+money(p.cash)+' ج.م</span></div>'
+  ).join('');
+  show('over');
+  clearSave();
+  S.awaiting = false;
+}
+
+/* ================= الحفظ ================= */
+const SAVE_KEY = 'bank-zera3y-save-v1';
+function save(){
+  try{
+    if(!S.started || S.over) return;
+    localStorage.setItem(SAVE_KEY, JSON.stringify({
+      players:S.players, turn:S.turn, props:S.props, pot:S.pot, round:S.round, dice:S.dice
+    }));
+  }catch(e){}
+}
+function loadSave(){
+  try{
+    const raw = localStorage.getItem(SAVE_KEY);
+    if(!raw) return null;
+    const d = JSON.parse(raw);
+    if(!d || !d.players || !d.players.length) return null;
+    return d;
+  }catch(e){ return null; }
+}
+function clearSave(){ try{ localStorage.removeItem(SAVE_KEY); }catch(e){} }
+
+/* ================= الشاشات ================= */
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on', s.id === id));
+}
+
+/* ================= شاشة الإعداد ================= */
+const setup = {humans:1, bots:3, names:[]};
+const DEFAULT_NAMES = ['انت','لاعب 2','لاعب 3','لاعب 4','بوت 1','بوت 2','بوت 3','بوت 4'];
+
+function totalSeats(){ return setup.humans + setup.bots; }
+
+function seatName(i){
+  if(setup.names[i]) return setup.names[i];
+  return i < setup.humans ? DEFAULT_NAMES[i] : DEFAULT_NAMES[4 + (i - setup.humans)];
+}
+
+function renderSeats(){
+  const wrap = $('seats');
+  const n = totalSeats();
+  let h = '';
+  for(let i=0;i<n;i++){
+    const bot = i >= setup.humans;
+    h += '<div class="seat'+(bot?' bot':'')+'">'+
+      '<span class="dot" style="background:'+PCOLORS[i]+'"></span>'+
+      '<input data-i="'+i+'" value="'+esc(seatName(i))+'" maxlength="14" aria-label="اسم اللاعب">'+
+      '<span class="kind">'+(bot?'بوت':'لاعب')+'</span>'+
+    '</div>';
+  }
+  wrap.innerHTML = h;
+  wrap.querySelectorAll('input').forEach(inp=>{
+    inp.oninput = ()=>{ setup.names[+inp.dataset.i] = inp.value; };
+  });
+  $('cntLbl').textContent = setup.humans;
+  $('botLbl').textContent = setup.bots;
+  const t = totalSeats();
+  $('seatHint').innerHTML = t < 2
+    ? 'لازم يكون فيه لاعبين على الأقل — زوّد بوت.'
+    : 'المجموع <b>'+t+'</b> لاعبين على نفس التليفون. البوتات بيلعبوا لوحدهم.';
+  document.querySelectorAll('#segHumans button').forEach(b=>b.classList.toggle('on', +b.dataset.n === setup.humans));
+  document.querySelectorAll('#segBots button').forEach(b=>{
+    b.classList.toggle('on', +b.dataset.n === setup.bots);
+    b.disabled = +b.dataset.n > 4 - setup.humans;
+  });
+  $('startBtn').disabled = t < 2;
+}
+
+function setHumans(n){
+  setup.humans = n;
+  if(setup.humans + setup.bots > 4) setup.bots = 4 - setup.humans;
+  if(setup.humans === 1 && setup.bots === 0) setup.bots = 1;
+  if(setup.bots < 0) setup.bots = 0;
+  renderSeats();
+}
+function setBots(n){
+  setup.bots = Math.min(n, 4 - setup.humans);
+  if(setup.humans === 1 && setup.bots === 0) setup.bots = 1;
+  renderSeats();
+}
+
+function startGame(){
+  const n = totalSeats();
+  if(n < 2) return;
+  const players = [];
+  for(let i=0;i<n;i++){
+    players.push({
+      id:i+1, name:(setup.names[i] || seatName(i)).trim() || seatName(i),
+      bot:i >= setup.humans, color:PCOLORS[i],
+      cash:START_CASH, pos:0, jailed:false, jailTurns:0, cards:0, out:false
+    });
+  }
+  S.players = players;
+  S.props = {};
+  BOARD.forEach(c=>{ if(c.t === 'p' || c.t === 't') S.props[c.k] = {o:null, lv:0}; });
+  S.turn = 0; S.pot = 0; S.over = false; S.round = 1; S.dice = [1,1];
+  S.started = true; S.awaiting = false; rollWaiter = null;
+  LOGLINES.length = 0;
+  log('اللعبة بدأت — كل واحد معاه '+money(START_CASH)+' ج.م');
+  show('game');
+  renderAll();
+  renderDice(1,1,false);
+  save();
+  loop();
+}
+
+function resumeGame(){
+  const d = loadSave();
+  if(!d) return;
+  S.players = d.players;
+  S.turn = d.turn || 0;
+  S.props = d.props || {};
+  BOARD.forEach(c=>{ if((c.t === 'p' || c.t === 't') && !S.props[c.k]) S.props[c.k] = {o:null, lv:0}; });
+  S.pot = d.pot || 0;
+  S.round = d.round || 1;
+  S.dice = d.dice || [1,1];
+  S.over = false; S.started = true; S.awaiting = false; rollWaiter = null;
+  log('كمّلنا اللعبة — الدور على '+cur().name);
+  show('game');
+  renderAll();
+  renderDice(S.dice[0], S.dice[1], false);
+  loop();
+}
+
+/* ================= تفاصيل الخانة ================= */
+function rentTable(c){
+  const st = S.props[c.k];
+  const full = st.o && ownsGroup(st.o, c.g);
+  let rows = '';
+  for(let lv=0; lv<=4; lv++){
+    const r = rentOf(c, lv, full && lv === 0);
+    const label = lv === 0 ? 'من غير تحسين' : 'مرحلة ' + lv;
+    rows += '<tr class="'+(st.lv === lv?'now':'')+'"><td>'+label+'</td><td>'+money(r)+' ج.م</td></tr>';
+  }
+  return '<table class="renttbl">'+rows+'</table>';
+}
+
+function openCell(i){
+  const c = BOARD[i];
+  if(c.t === 't'){
+    const st = S.props[c.k];
+    const owner = st.o ? byId(st.o) : null;
+    let body = 'السعر: <b class="mono">'+money(c.price)+'</b> ج.م<br>';
+    body += 'المالك: <b>'+(owner ? esc(owner.name) : 'لسه محدش اشتراها')+'</b>';
+    if(owner) body += '<br>معاه <b>'+tCount(owner.id)+'</b> من 4 مواصلات';
+    let rows = '';
+    for(let n=1; n<=4; n++){
+      const now = owner && tCount(owner.id) === n;
+      rows += '<tr class="'+(now?'now':'')+'"><td>'+(n===1?'مواصلة واحدة':n+' مواصلات')+'</td><td>'+money(TRENT[n])+' ج.م</td></tr>';
+    }
+    body += '<table class="renttbl">'+rows+'</table>';
+    showSheet({title: esc(c.n), sw:'#3f6b4a', body: body, buttons:[{label:'تمام', v:true, cls:'green'}]});
+    return;
+  }
+  if(c.t === 'p'){
+    const st = S.props[c.k];
+    const owner = st.o ? byId(st.o) : null;
+    let body = '';
+    body += 'المجموعة: <b style="color:'+GROUPS[c.g].c+'">'+GROUPS[c.g].n+'</b><br>';
+    body += 'السعر: <b class="mono">'+money(c.price)+'</b> ج.م<br>';
+    body += 'المالك: <b>'+(owner ? esc(owner.name) : 'لسه محدش اشتراها')+'</b>';
+    if(owner) body += ' · مرحلة <b>'+st.lv+'</b> من 4';
+    if(owner && !ownsGroup(owner.id, c.g)) body += '<br><span style="font-size:.86em;opacity:.8">صاحبها مش معاه كل المجموعة، فالإيجار مش متضاعف.</span>';
+    body += rentTable(c);
+    showSheet({title: esc(c.n), sw: GROUPS[c.g].c, body: body, buttons:[{label:'تمام', v:true, cls:'green'}]});
+    return;
+  }
+  const info = {
+    start: 'اللي بيقف هنا بياخد 400 ج.م. واللي بيعديها بياخد 200.',
+    jail: 'مجرد زيارة — اللي بيتحجز بينزل هنا ومش بيدفع حاجة.',
+    bankcorner: 'الضرايب والغرامات بتتجمع هنا، واللي بيقف على الخانة بياخد اللي في الخزنة كلها.',
+    gotojail: 'اللي بيقف هنا بيروح الحجز على طول.',
+    chance: 'اسحب كارت بختك — فيه مكسب وفيه خسارة.',
+    bank: 'قرار من البنك الزراعي — فوايد أو أقساط أو غرامات.',
+    tax: 'بتدفع '+money(c.amount||0)+' ج.م للبنك.',
+    reward: 'بتاخد '+money(c.amount||0)+' ج.م من البنك.'
+  }[c.t] || '';
+  showSheet({title: esc(c.n), body: info, buttons:[{label:'تمام', v:true, cls:'green'}]});
+}
+
+/* ================= الأملاك ================= */
+function openProps(){
+  let h = '';
+  h += '<div style="margin:2px 0 8px">';
+  h += '<div style="font-weight:800;color:#3f6b4a;font-size:.92em;margin-bottom:3px">المواصلات · '+money(TKEYS.reduce((s,k)=>s+200,0))+' ج.م</div>';
+  h += '<table class="renttbl">';
+  TKEYS.forEach(k=>{
+    const def = BOARD.find(c=>c.t === 't' && c.k === k), st = S.props[k];
+    const owner = st.o ? byId(st.o) : null;
+    h += '<tr><td>'+esc(def.n)+'</td>'+
+         '<td style="font-size:.92em">'+(owner?'<span style="color:'+owner.color+'">●</span> '+esc(owner.name):'—')+'</td>'+
+         '<td>'+money(tRent(def, st.o))+'</td></tr>';
+  });
+  h += '</table></div>';
+  for(let g=0; g<GROUPS.length; g++){
+    const keys = groupKeys(g);
+    const any = keys.some(k=>S.props[k].o);
+    h += '<div style="margin:2px 0 8px">';
+    h += '<div style="font-weight:800;color:'+GROUPS[g].c+';font-size:.92em;margin-bottom:3px">'+GROUPS[g].n+' · '+money(keys.reduce((s,k)=>s+propDef(k).price,0))+' ج.م</div>';
+    h += '<table class="renttbl">';
+    keys.forEach(k=>{
+      const def = propDef(k), st = S.props[k];
+      const owner = st.o ? byId(st.o) : null;
+      const rent = rentOf(def, st.lv, owner && ownsGroup(owner.id, g));
+      h += '<tr><td>'+esc(def.n)+(st.lv?' <span style="opacity:.7">('+st.lv+'/4)</span>':'')+'</td>'+
+           '<td style="font-size:.92em">'+(owner?'<span style="color:'+owner.color+'">●</span> '+esc(owner.name):'—')+'</td>'+
+           '<td>'+money(rent)+'</td></tr>';
+    });
+    h += '</table></div>';
+  }
+  showSheet({title:'الأملاك والإيجارات', body:h, buttons:[{label:'تمام', v:true, cls:'green'}]});
+}
+
+/* ================= القواعد ================= */
+function openRules(){
+  const h = [
+    '<b>الهدف:</b> تفضل آخر واحد معاه فلوس — الباقي يا بيفلس يا بيخرج.',
+    '<b>البداية:</b> كل لاعب معاه '+money(START_CASH)+' ج.م.',
+    '<b>الدور:</b> ارمي الزهر وامشي. لو عدّيت البداية بتاخد 200 ج.م، ولو وقفت عليها بتاخد 400.',
+    '<b>أرض محدش اشتراها:</b> تقدر تشتريها بسعرها.',
+    '<b>أرض بتاعة حد تاني:</b> بتدفعله إيجار.',
+    '<b>المجموعة:</b> لو معاك كل أراضي نفس اللون، الإيجار بيتضاعف وتقدر تحسّن أرضك 4 مراحل — كل مرحلة بتغلي الإيجار.',
+    '<b>بختك وقرار البنك:</b> كروت فيها مكسب وخسارة، وفيها كارت خروج من الحجز.',
+    '<b>المواصلات</b> (ميناء دمياط، محطة رمسيس، محطة الكهرباء، مطار القاهرة): سعرها 200 ج.م، وإيجارها بيزيد كل ما معاك مواصلات أكتر — 25 / 50 / 100 / 200.',
+    '<b>الضرايب والغرامات</b> بتتجمع في خزنة البنك الزراعي، واللي بيقف على الخانة بياخدها.',
+    '<b>الدبل:</b> لو جبت دبل بترمي تاني. تلات دبل ورا بعض = حجز.',
+    '<b>الحجز:</b> تدفع 100، أو تجيب دبل، أو تستنى 3 أدوار وتدفع.',
+    '<b>لو مش معاك تدفع:</b> بتاخد تبيع أراضيك بنص السعر. لو لسه مش كافي بتخرج من اللعبة.'
+  ].map(s=>'<div style="margin-bottom:7px">'+s+'</div>').join('');
+  showSheet({title:'إزاي نلعب؟', body:h, buttons:[{label:'فهمت', v:true, cls:'green'}]});
+}
+
+/* ================= القائمة ================= */
+async function openMenu(){
+  const v = await showSheet({
+    title:'القائمة',
+    body:'اللعبة بتتحفظ لوحدها — لو قفلت الصفحة تقدر تكمّل من الشاشة الرئيسية.',
+    buttons:[
+      {label:'الأملاك والإيجارات', v:'props', cls:'green'},
+      {label:'إزاي نلعب؟', v:'rules', cls:'green'},
+      {label:'لعبة جديدة', v:'new'},
+      {label:'كمّل اللعب', v:'close', cls:'soft'}
+    ]
+  });
+  if(v === 'props') openProps();
+  else if(v === 'rules') openRules();
+  else if(v === 'new'){
+    const ok = await showSheet({title:'لعبة جديدة؟', body:'اللعبة الحالية هتتمسح.', buttons:[{label:'أيوه، ابدأ من الأول', v:true, cls:'green'},{label:'لا', v:false, cls:'soft'}]});
+    if(ok){ clearSave(); S.started = false; S.over = true; S.players = []; S.awaiting = false; rollWaiter = null; show('setup'); renderSeats(); }
+  }
+}
+
+/* ================= التشغيل ================= */
+function init(){
+  buildBoard();
+  renderDice(1,1,false);
+  renderSeats();
+  $('segHumans').onclick = (e)=>{ const b = e.target.closest('button'); if(b && !b.disabled) setHumans(+b.dataset.n); };
+  $('segBots').onclick = (e)=>{ const b = e.target.closest('button'); if(b && !b.disabled) setBots(+b.dataset.n); };
+  $('startBtn').onclick = ()=>startGame();
+  $('resumeBtn').onclick = ()=>resumeGame();
+  $('rulesBtn').onclick = ()=>openRules();
+  $('rulesBtn2').onclick = ()=>openRules();
+  $('propsBtn').onclick = ()=>openProps();
+  $('menuBtn').onclick = ()=>openMenu();
+  $('againBtn').onclick = ()=>{ S.started = false; show('setup'); renderSeats(); };
+  $('homeBtn').onclick = ()=>{ S.started = false; show('setup'); renderSeats(); };
+  $('rollBtn').onclick = ()=>{
+    if(!rollWaiter) return;
+    const r = rollWaiter;
+    rollWaiter = null;
+    S.awaiting = false;
+    $('rollBtn').disabled = true;
+    r();
+  };
+  const sv = loadSave();
+  $('resumeBtn').style.display = sv ? '' : 'none';
+  if(!sv){ const r = document.querySelector('#setup .row2'); if(r) r.style.gridTemplateColumns = '1fr'; }
+  if(sv){
+    const who = sv.players[sv.turn] ? sv.players[sv.turn].name : '';
+    $('resumeBtn').textContent = 'كمّل اللعبة ('+who+')';
+  }
+  window.__bank = {S:S, BOARD:BOARD, startGame:startGame, resumeGame:resumeGame, takeTurn:takeTurn, land:land, charge:charge, rentOf:rentOf, setHumans:setHumans, setBots:setBots, setup:setup, openCell:openCell, checkOver:checkOver};
+}
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
