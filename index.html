@@ -129,7 +129,7 @@ button{font-family:inherit; font-size:inherit; cursor:pointer; border:0; backgro
 .tok{width:11px;height:11px;border-radius:50%; box-shadow:0 0 0 1.4px #fff, 0 1px 3px rgba(0,0,0,.45); transition:transform .12s}
 .tok.hop{transform:scale(1.6)}
 @keyframes hop{0%{transform:scale(1.05) translateY(0)}42%{transform:scale(1.5) translateY(-3px)}100%{transform:scale(1.05) translateY(0)}}
-.tok.moving{animation:hop .27s cubic-bezier(.3,.8,.4,1); z-index:3; position:relative}
+.tok.moving{animation:hop .45s cubic-bezier(.3,.8,.4,1); z-index:3; position:relative}
 
 #center{grid-column:2 / span 5; grid-row:2 / span 7; border-radius:9px; overflow:hidden; position:relative;
   background:radial-gradient(circle at 50% 0%, #1f6b3a, #0f4024 70%); color:#fff;
@@ -144,9 +144,9 @@ button{font-family:inherit; font-size:inherit; cursor:pointer; border:0; backgro
 #center .ctitle{font-size:clamp(9.5px,2.7vw,14px); font-weight:800; color:#f6ecd2; display:flex; align-items:center; gap:4px; letter-spacing:-.2px}
 #center .ctitle svg{width:1.1em;height:1.1em}
 #dice{display:flex; gap:6px; margin:1px 0}
-.die{width:clamp(26px,7.6vw,38px); aspect-ratio:1/1; border-radius:8px; background:linear-gradient(160deg,#fffdf6,#efe3c4);
-  box-shadow:0 3px 8px rgba(0,0,0,.3), inset 0 -2px 0 rgba(0,0,0,.08);
-  display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(3,1fr); padding:12%; gap:3%}
+.die{width:clamp(52px,14.5vw,74px); aspect-ratio:1/1; border-radius:8px; background:linear-gradient(160deg,#fffdf6,#efe3c4);
+  box-shadow:0 4px 12px rgba(0,0,0,.35), inset 0 -3px 0 rgba(0,0,0,.08);
+  display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(3,1fr); padding:13%; gap:4%}
 .die i{border-radius:50%; background:#1a2c1e; opacity:0}
 .die i.on{opacity:1}
 .die.roll{animation:sh .26s linear infinite}
@@ -240,6 +240,7 @@ button{font-family:inherit; font-size:inherit; cursor:pointer; border:0; backgro
       </div>
     </div>
     <div class="foot">بتلعبوا على تليفون واحد — كل واحد بيلعب دوره</div>
+    <div id="verChip" style="text-align:center;font-size:.74em;font-weight:800;letter-spacing:.02em;color:#6b7f63;opacity:.85;margin-top:2px">v1.5 · 12 ديسمبر 2026</div>
   </section>
 
   <section id="game" class="screen">
@@ -582,17 +583,17 @@ function dieHTML(n, cls){
   for(let i=0;i<9;i++) h += '<i class="'+(PIPS[n].includes(i)?'on':'')+'"></i>';
   return h+'</div>';
 }
-function renderDice(a, b, rolling){
-  $('dice').innerHTML = dieHTML(a, rolling?'roll':'') + dieHTML(b, rolling?'roll':'');
+function renderDice(n, rolling){
+  $('dice').innerHTML = dieHTML(n, rolling?'roll':'');
 }
-const DICE_TICKS = [130,140,150,170,190,220,250,290]; // بتبطأ لحد ما تستقر
-async function animateDice(d){
+const DICE_TICKS = [215,250,285,330,390]; // بتبطأ لحد ما تستقر
+async function animateDice(n){
   for(const wait of DICE_TICKS){
-    renderDice(1+Math.floor(Math.random()*6), 1+Math.floor(Math.random()*6), true);
+    renderDice(1+Math.floor(Math.random()*6), true);
     await sleep(wait);
   }
-  renderDice(d[0], d[1], false);
-  await sleep(340);            // وقفة عشان تشوف النتيجة قبل ما تمشي
+  renderDice(n, false);
+  await sleep(380);            // وقفة عشان تشوف النتيجة قبل ما تمشي
 }
 
 function renderCenter(){
@@ -699,13 +700,13 @@ async function rollDice(p){
   else await waitRoll();
   S.awaiting = false;
   renderCenter();
-  const d = [1+Math.floor(Math.random()*6), 1+Math.floor(Math.random()*6)];
-  await animateDice(d);
-  S.dice = d;
-  log(p.name+' رمى '+d[0]+' و '+d[1]);
-  return d;
+  const n = 1+Math.floor(Math.random()*6);
+  await animateDice(n);
+  S.dice = [n];
+  log(p.name+' رمى '+n);
+  return n;
 }
-const STEP_MS = 280;
+const STEP_MS = 460;
 async function moveSteps(p, steps){
   for(let i=0;i<steps;i++){
     p.pos = (p.pos+1) % BOARD.length;
@@ -898,7 +899,7 @@ async function jailPhase(p){
   } else {
     const pay = await showSheet({
       title:'انت في الحجز',
-      body:'تدفع <b class="mono">100</b> ج.م وتخرج، أو تجرب حظك بالزهر — لو جبت دبل تخرج ببلاش.',
+      body:'تدفع <b class="mono">100</b> ج.م وتخرج، أو تجرب حظك بالزهر — لو جبت 6 تخرج ببلاش.',
       buttons:[{label:'ادفع 100 واخرج', v:true, cls:'green'},{label:'جرب حظك بالزهر', v:false, cls:'soft'}]
     });
     if(pay){
@@ -909,12 +910,12 @@ async function jailPhase(p){
       return {canRoll:true};
     }
   }
-  const d = await rollDice(p);
-  if(d[0] === d[1]){
+  const n = await rollDice(p);
+  if(n === 6){
     p.jailed = false; p.jailTurns = 0;
-    log(p.name+' جاب دبل وخرج من الحجز');
+    log(p.name+' جاب 6 وخرج من الحجز');
     renderAll();
-    return {canRoll:true, dice:d};
+    return {canRoll:true, dice:n};
   }
   p.jailTurns++;
   if(p.jailTurns >= 3){
@@ -922,7 +923,7 @@ async function jailPhase(p){
     await charge(p, 100, null);
     if(p.out) return {canRoll:false};
     p.jailed = false; p.jailTurns = 0;
-    return {canRoll:true, dice:d};
+    return {canRoll:true, dice:n};
   }
   log(p.name+' لسه في الحجز ('+p.jailTurns+'/3)');
   renderAll();
@@ -932,24 +933,10 @@ async function jailPhase(p){
 async function takeTurn(p){
   const jp = await jailPhase(p);
   if(!jp.canRoll || p.out) return;
-  let pre = jp.dice || null;
-  let doubles = 0;
-  while(true){
-    const d = pre || await rollDice(p);
-    pre = null;
-    await moveSteps(p, d[0]+d[1]);
-    if(p.out) return;
-    await land(p);
-    if(p.out || S.over) return;
-    if(d[0] === d[1]){
-      doubles++;
-      if(doubles >= 3){ toast(p.name+': تلات دبل — للحجز'); sendToJail(p); return; }
-      log(p.name+' جاب دبل — بيرمي تاني');
-      await sleep(340);
-      continue;
-    }
-    break;
-  }
+  const n = jp.dice || await rollDice(p);
+  await moveSteps(p, n);
+  if(p.out) return;
+  await land(p);
 }
 
 function nextTurn(){
@@ -1086,13 +1073,13 @@ function startGame(){
   S.players = players;
   S.props = {};
   BOARD.forEach(c=>{ if(c.t === 'p' || c.t === 't') S.props[c.k] = {o:null, lv:0}; });
-  S.turn = 0; S.pot = 0; S.over = false; S.round = 1; S.dice = [1,1];
+  S.turn = 0; S.pot = 0; S.over = false; S.round = 1; S.dice = [1];
   S.started = true; S.awaiting = false; rollWaiter = null;
   LOGLINES.length = 0;
   log('اللعبة بدأت — كل واحد معاه '+money(START_CASH)+' ج.م');
   show('game');
   renderAll();
-  renderDice(1,1,false);
+  renderDice(1,false);
   save();
   loop();
 }
@@ -1106,12 +1093,12 @@ function resumeGame(){
   BOARD.forEach(c=>{ if((c.t === 'p' || c.t === 't') && !S.props[c.k]) S.props[c.k] = {o:null, lv:0}; });
   S.pot = d.pot || 0;
   S.round = d.round || 1;
-  S.dice = d.dice || [1,1];
+  S.dice = d.dice || [1];
   S.over = false; S.started = true; S.awaiting = false; rollWaiter = null;
   log('كمّلنا اللعبة — الدور على '+cur().name);
   show('game');
   renderAll();
-  renderDice(S.dice[0], S.dice[1], false);
+  renderDice(S.dice[0] || 1, false);
   loop();
 }
 
@@ -1216,8 +1203,8 @@ function openRules(){
     '<b>بختك وقرار البنك:</b> كروت فيها مكسب وخسارة، وفيها كارت خروج من الحجز.',
     '<b>المواصلات</b> (ميناء دمياط، محطة رمسيس، محطة الكهرباء، مطار القاهرة): سعرها 200 ج.م، وإيجارها بيزيد كل ما معاك مواصلات أكتر — 25 / 50 / 100 / 200.',
     '<b>الضرايب والغرامات</b> بتتجمع في خزنة البنك الزراعي، واللي بيقف على الخانة بياخدها.',
-    '<b>الدبل:</b> لو جبت دبل بترمي تاني. تلات دبل ورا بعض = حجز.',
-    '<b>الحجز:</b> تدفع 100، أو تجيب دبل، أو تستنى 3 أدوار وتدفع.',
+    '<b>الزهر:</b> زهر واحد من 1 لـ6، وبتمشي عدد الخطوات اللي بيطلع.',
+    '<b>الحجز:</b> تدفع 100، أو تجيب 6 وتخرج، أو تستنى 3 أدوار وتدفع.',
     '<b>لو مش معاك تدفع:</b> بتاخد تبيع أراضيك بنص السعر. لو لسه مش كافي بتخرج من اللعبة.'
   ].map(s=>'<div style="margin-bottom:7px">'+s+'</div>').join('');
   showSheet({title:'إزاي نلعب؟', body:h, buttons:[{label:'فهمت', v:true, cls:'green'}]});
@@ -1246,7 +1233,7 @@ async function openMenu(){
 /* ================= التشغيل ================= */
 function init(){
   buildBoard();
-  renderDice(1,1,false);
+  renderDice(1,false);
   renderSeats();
   $('segHumans').onclick = (e)=>{ const b = e.target.closest('button'); if(b && !b.disabled) setHumans(+b.dataset.n); };
   $('segBots').onclick = (e)=>{ const b = e.target.closest('button'); if(b && !b.disabled) setBots(+b.dataset.n); };
