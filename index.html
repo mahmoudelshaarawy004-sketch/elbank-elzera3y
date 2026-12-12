@@ -240,7 +240,7 @@ button{font-family:inherit; font-size:inherit; cursor:pointer; border:0; backgro
       </div>
     </div>
     <div class="foot">بتلعبوا على تليفون واحد — كل واحد بيلعب دوره</div>
-    <div id="verChip" style="text-align:center;font-size:.74em;font-weight:800;letter-spacing:.02em;color:#6b7f63;opacity:.85;margin-top:2px">v1.5 · 12 ديسمبر 2026</div>
+    <div id="verChip" style="text-align:center;font-size:.74em;font-weight:800;letter-spacing:.02em;color:#6b7f63;opacity:.85;margin-top:2px">v1.6 · 12 ديسمبر 2026</div>
   </section>
 
   <section id="game" class="screen">
@@ -377,7 +377,7 @@ const NAMES = {start:'البداية', jail:'السجن', bankcorner:'البنك
   chance:'بختك', bank:'قرار البنك', tax:'ضريبة المحصول', reward:'مكافأة البنك'};
 const TNAMES = {101:'ميناء دمياط', 102:'محطة رمسيس', 103:'محطة الكهرباء', 104:'مطار القاهرة'};
 const TKEYS = [101,102,103,104];
-const TRENT = [0,25,50,100,200];
+const TRENT = [0,50,100,200,400];
 const BOARD = LAYOUT.map((c)=>{
   if(c.p){
     const k = c.p;
@@ -400,14 +400,15 @@ const START_CASH = 1500;
 /* ---------- الحالة ---------- */
 const S = {
   players:[], turn:0, props:{}, pot:0, over:false, dice:[1,1],
-  started:false, round:1, awaiting:false
+  started:false, round:1, awaiting:false, ended:false
 };
 let rollWaiter = null;
 let sheetOpen = false;
+let GEN = 0;   // every new/resumed game bumps this; older loops stop
 
 const cur = ()=>S.players[S.turn];
 const byId = (id)=>S.players.find(p=>p.id===id);
-const propDef = (k)=>BOARD.find(c=>c.t==='p' && c.k===k);
+const propDef = (k)=>BOARD.find(c=>(c.t==='p' || c.t==='t') && c.k===k);
 const ownedKeys = (pid)=>Object.keys(S.props).filter(k=>S.props[k].o===pid).map(Number);
 const groupKeys = (g)=>BOARD.filter(c=>c.t==='p' && c.g===g).map(c=>c.k);
 const ownsGroup = (pid,g)=>groupKeys(g).every(k=>S.props[k].o===pid);
@@ -418,8 +419,8 @@ function tRent(c, ownerId){
 }
 function rentOf(c, lv, full){
   if(c.t === 't') return tRent(c, S.props[c.k].o);
-  if(lv===0) return Math.round(c.price*0.1)*(full?2:1);
-  return Math.round(c.price*0.5*Math.pow(1.9, lv-1));
+  if(lv===0) return Math.round(c.price*0.25)*(full?2:1);
+  return Math.round(c.price*0.5*Math.pow(2.1, lv-1));
 }
 const upCost = (c)=>Math.round(c.price*0.5);
 
@@ -670,7 +671,9 @@ async function charge(p, amount, to){
   Object.keys(S.props).forEach(k=>{ if(S.props[k].o === p.id) S.props[k] = {o:null, lv:0}; });
   toast(p.name+' أفلس وخرج من اللعبة');
   log(p.name+' مش قادر يدفع — خرج من اللعبة');
-  checkOver(); renderAll(); save();
+  checkOver();
+  if(S.over && !S.ended) endGame();   // متسيبش البورد واقف من غير شاشة نهاية
+  renderAll(); save();
   return false;
 }
 
@@ -707,12 +710,14 @@ async function rollDice(p){
   return n;
 }
 const STEP_MS = 460;
-async function moveSteps(p, steps){
+async function moveSteps(p, steps, g){
+  g = (g === undefined) ? GEN : g;
   for(let i=0;i<steps;i++){
+    if(g !== GEN) return;
     p.pos = (p.pos+1) % BOARD.length;
     if(p.pos === 0 && i < steps-1){
-      p.cash += 200;
-      log(p.name+' عدّى البداية: +200');
+      p.cash += 100;
+      log(p.name+' عدّى البداية: +100');
     }
     renderTokens(); renderStrip();
     const tok = cells[p.pos] && cells[p.pos].querySelector('.tok[data-pid="'+p.id+'"]');
@@ -846,11 +851,13 @@ async function resolveProp(p, c){
   await charge(p, rent, owner);
 }
 
-async function land(p, depth){
+async function land(p, depth, g){
   depth = depth || 0;
+  g = (g === undefined) ? GEN : g;
+  if(g !== GEN) return;
   const c = BOARD[p.pos];
   renderAll();
-  if(c.t === 'start'){ gain(p, 400); log(p.name+' واقف على البداية: +400'); toast(p.name+' خد 400 من البداية'); }
+  if(c.t === 'start'){ gain(p, 200); log(p.name+' واقف على البداية: +200'); toast(p.name+' خد 200 من البداية'); }
   else if(c.t === 'jail'){ log(p.name+' في الحجز — مجرد زيارة'); }
   else if(c.t === 'bankcorner'){
     if(S.pot > 0){ gain(p, S.pot); log(p.name+' خد خزنة البنك الزراعي: '+money(S.pot)+' ج.م'); toast(p.name+' خد '+money(S.pot)+' ج.م من الخزنة'); S.pot = 0; }
@@ -861,27 +868,28 @@ async function land(p, depth){
   else if(c.t === 'reward'){ gain(p, c.amount); log(p.name+' خد مكافأة '+money(c.amount)+' ج.م'); toast(p.name+' خد '+money(c.amount)+' ج.م'); }
   else if(c.t === 'chance'){ await drawCard(p, CHANCE, 'بختك', depth); }
   else if(c.t === 'bank'){ await drawCard(p, BANKC, 'قرار البنك', depth); }
-  else if(c.t === 'p'){ await resolveProp(p, c); }
+  else if(c.t === 'p' || c.t === 't'){ await resolveProp(p, c); }
   renderAll(); save();
 }
 
 /* ================= البوتات ================= */
 function botBuy(p, c){
-  const reserve = 260;
+  const reserve = 180;
   if(p.cash - c.price < reserve) return false;
   const rest = groupKeys(c.g).filter(k=>k !== c.k);
   const completes = rest.every(k=>S.props[k].o === p.id);
   if(completes) return true;
-  return Math.random() < 0.82;
+  return Math.random() < 0.9;
 }
 function botUpgrade(p, c){
   const cost = upCost(c);
-  if(p.cash - cost < 420) return false;
-  return Math.random() < 0.62;
+  if(p.cash - cost < 300) return false;
+  return Math.random() < 0.8;
 }
 
 /* ================= الأدوار ================= */
-async function jailPhase(p){
+async function jailPhase(p, g){
+  g = (g === undefined) ? GEN : g;
   if(!p.jailed) return {canRoll:true};
   if(p.cards > 0){
     p.cards--; p.jailed = false; p.jailTurns = 0;
@@ -903,6 +911,7 @@ async function jailPhase(p){
       buttons:[{label:'ادفع 100 واخرج', v:true, cls:'green'},{label:'جرب حظك بالزهر', v:false, cls:'soft'}]
     });
     if(pay){
+      if(g !== GEN) return {canRoll:false};
       await charge(p, 100, null);
       if(p.out) return {canRoll:false};
       p.jailed = false; p.jailTurns = 0;
@@ -930,13 +939,16 @@ async function jailPhase(p){
   return {canRoll:false};
 }
 
-async function takeTurn(p){
-  const jp = await jailPhase(p);
+async function takeTurn(p, g){
+  g = (g === undefined) ? GEN : g;
+  const jp = await jailPhase(p, g);
+  if(g !== GEN) return;
   if(!jp.canRoll || p.out) return;
   const n = jp.dice || await rollDice(p);
-  await moveSteps(p, n);
-  if(p.out) return;
-  await land(p);
+  if(g !== GEN) return;
+  await moveSteps(p, n, g);
+  if(g !== GEN || p.out) return;
+  await land(p, 0, g);
 }
 
 function nextTurn(){
@@ -947,22 +959,27 @@ function nextTurn(){
 }
 
 async function loop(){
-  while(!S.over){
+  const g = GEN;
+  while(!S.over && g === GEN){
     const p = cur();
     if(!p){ break; }
     if(p.out){ nextTurn(); continue; }
     renderAll();
-    await takeTurn(p);
+    await takeTurn(p, g);
+    if(g !== GEN) return;              // لعبة جديدة اتعملت — الدور القديم يقف
     renderAll();
     if(S.over) break;
     nextTurn();
     await sleep(260);
   }
+  if(g !== GEN) return;
   if(S.over) endGame();
 }
 
 /* ================= نهاية اللعبة ================= */
 function endGame(){
+  if(S.ended) return;
+  S.ended = true;
   const ranked = S.players.slice().sort((a,b)=>{
     if(a.out !== b.out) return a.out ? 1 : -1;
     return b.cash - a.cash;
@@ -1073,8 +1090,9 @@ function startGame(){
   S.players = players;
   S.props = {};
   BOARD.forEach(c=>{ if(c.t === 'p' || c.t === 't') S.props[c.k] = {o:null, lv:0}; });
-  S.turn = 0; S.pot = 0; S.over = false; S.round = 1; S.dice = [1];
+  S.turn = 0; S.pot = 0; S.over = false; S.round = 1; S.dice = [1]; S.ended = false;
   S.started = true; S.awaiting = false; rollWaiter = null;
+  GEN++;
   LOGLINES.length = 0;
   log('اللعبة بدأت — كل واحد معاه '+money(START_CASH)+' ج.م');
   show('game');
@@ -1094,7 +1112,8 @@ function resumeGame(){
   S.pot = d.pot || 0;
   S.round = d.round || 1;
   S.dice = d.dice || [1];
-  S.over = false; S.started = true; S.awaiting = false; rollWaiter = null;
+  S.over = false; S.started = true; S.awaiting = false; rollWaiter = null; S.ended = false;
+  GEN++;
   log('كمّلنا اللعبة — الدور على '+cur().name);
   show('game');
   renderAll();
@@ -1146,7 +1165,7 @@ function openCell(i){
     return;
   }
   const info = {
-    start: 'اللي بيقف هنا بياخد 400 ج.م. واللي بيعديها بياخد 200.',
+    start: 'اللي بيقف هنا بياخد 200 ج.م. واللي بيعديها بياخد 100.',
     jail: 'مجرد زيارة — اللي بيتحجز بينزل هنا ومش بيدفع حاجة.',
     bankcorner: 'الضرايب والغرامات بتتجمع هنا، واللي بيقف على الخانة بياخد اللي في الخزنة كلها.',
     gotojail: 'اللي بيقف هنا بيروح الحجز على طول.',
@@ -1196,12 +1215,12 @@ function openRules(){
   const h = [
     '<b>الهدف:</b> تفضل آخر واحد معاه فلوس — الباقي يا بيفلس يا بيخرج.',
     '<b>البداية:</b> كل لاعب معاه '+money(START_CASH)+' ج.م.',
-    '<b>الدور:</b> ارمي الزهر وامشي. لو عدّيت البداية بتاخد 200 ج.م، ولو وقفت عليها بتاخد 400.',
+    '<b>الدور:</b> ارمي الزهر وامشي. لو عدّيت البداية بتاخد 100 ج.م، ولو وقفت عليها بتاخد 200.',
     '<b>أرض محدش اشتراها:</b> تقدر تشتريها بسعرها.',
     '<b>أرض بتاعة حد تاني:</b> بتدفعله إيجار.',
     '<b>المجموعة:</b> لو معاك كل أراضي نفس اللون، الإيجار بيتضاعف وتقدر تحسّن أرضك 4 مراحل — كل مرحلة بتغلي الإيجار.',
     '<b>بختك وقرار البنك:</b> كروت فيها مكسب وخسارة، وفيها كارت خروج من الحجز.',
-    '<b>المواصلات</b> (ميناء دمياط، محطة رمسيس، محطة الكهرباء، مطار القاهرة): سعرها 200 ج.م، وإيجارها بيزيد كل ما معاك مواصلات أكتر — 25 / 50 / 100 / 200.',
+    '<b>المواصلات</b> (ميناء دمياط، محطة رمسيس، محطة الكهرباء، مطار القاهرة): سعرها 200 ج.م، وإيجارها بيزيد كل ما معاك مواصلات أكتر — 50 / 100 / 200 / 400.',
     '<b>الضرايب والغرامات</b> بتتجمع في خزنة البنك الزراعي، واللي بيقف على الخانة بياخدها.',
     '<b>الزهر:</b> زهر واحد من 1 لـ6، وبتمشي عدد الخطوات اللي بيطلع.',
     '<b>الحجز:</b> تدفع 100، أو تجيب 6 وتخرج، أو تستنى 3 أدوار وتدفع.',
@@ -1226,11 +1245,23 @@ async function openMenu(){
   else if(v === 'rules') openRules();
   else if(v === 'new'){
     const ok = await showSheet({title:'لعبة جديدة؟', body:'اللعبة الحالية هتتمسح.', buttons:[{label:'أيوه، ابدأ من الأول', v:true, cls:'green'},{label:'لا', v:false, cls:'soft'}]});
-    if(ok){ clearSave(); S.started = false; S.over = true; S.players = []; S.awaiting = false; rollWaiter = null; show('setup'); renderSeats(); }
+    if(ok){ clearSave(); GEN++; S.started = false; S.over = true; S.players = []; S.awaiting = false; rollWaiter = null; show('setup'); refreshResume(); }
   }
 }
 
 /* ================= التشغيل ================= */
+function refreshResume(){
+  const sv = loadSave();
+  renderSeats();
+  $('resumeBtn').style.display = sv ? '' : 'none';
+  const row = document.querySelector('#setup .row2');
+  if(row) row.style.gridTemplateColumns = sv ? '' : '1fr';
+  if(sv){
+    const who = sv.players[sv.turn] ? sv.players[sv.turn].name : '';
+    $('resumeBtn').textContent = 'كمّل اللعبة ('+who+')';
+  }
+}
+
 function init(){
   buildBoard();
   renderDice(1,false);
@@ -1243,8 +1274,8 @@ function init(){
   $('rulesBtn2').onclick = ()=>openRules();
   $('propsBtn').onclick = ()=>openProps();
   $('menuBtn').onclick = ()=>openMenu();
-  $('againBtn').onclick = ()=>{ S.started = false; show('setup'); renderSeats(); };
-  $('homeBtn').onclick = ()=>{ S.started = false; show('setup'); renderSeats(); };
+  $('againBtn').onclick = ()=>{ GEN++; S.started = false; S.over = true; show('setup'); refreshResume(); };
+  $('homeBtn').onclick = ()=>{ GEN++; S.started = false; S.over = true; show('setup'); refreshResume(); };
   $('rollBtn').onclick = ()=>{
     if(!rollWaiter) return;
     const r = rollWaiter;
@@ -1253,13 +1284,7 @@ function init(){
     $('rollBtn').disabled = true;
     r();
   };
-  const sv = loadSave();
-  $('resumeBtn').style.display = sv ? '' : 'none';
-  if(!sv){ const r = document.querySelector('#setup .row2'); if(r) r.style.gridTemplateColumns = '1fr'; }
-  if(sv){
-    const who = sv.players[sv.turn] ? sv.players[sv.turn].name : '';
-    $('resumeBtn').textContent = 'كمّل اللعبة ('+who+')';
-  }
+  refreshResume();
   window.__bank = {S:S, BOARD:BOARD, startGame:startGame, resumeGame:resumeGame, takeTurn:takeTurn, land:land, charge:charge, rentOf:rentOf, setHumans:setHumans, setBots:setBots, setup:setup, openCell:openCell, checkOver:checkOver};
 }
 document.addEventListener('DOMContentLoaded', init);
