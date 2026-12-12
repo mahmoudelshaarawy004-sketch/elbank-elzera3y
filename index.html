@@ -91,7 +91,7 @@ button{font-family:inherit; font-size:inherit; cursor:pointer; border:0; backgro
 .pl .nm i{width:8px;height:8px;border-radius:50%; flex:0 0 auto}
 .pl .mny{font-size:.76em; font-weight:800; font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .pl .tag{position:absolute; top:2px; left:4px; font-size:.52em; opacity:.65; font-weight:800}
-.pl.rnd{flex:0 0 auto; min-width:54px; background:rgba(240,192,90,.2); border-color:rgba(240,192,90,.45)}
+.pl.rnd{flex:0 0 auto; min-width:64px; background:rgba(240,192,90,.2); border-color:rgba(240,192,90,.45)}
 .pl.rnd .nm{opacity:.85}
 
 #boardWrap{display:grid; place-items:center; flex:1; min-height:0; padding:2px 0}
@@ -248,7 +248,7 @@ button{font-family:inherit; font-size:inherit; cursor:pointer; border:0; backgro
       </div>
     </div>
     <div class="foot">بتلعبوا على تليفون واحد — كل واحد بيلعب دوره</div>
-    <div id="verChip" style="text-align:center;font-size:.74em;font-weight:800;letter-spacing:.02em;color:#6b7f63;opacity:.85;margin-top:2px">v1.8 · 12 ديسمبر 2026</div>
+    <div id="verChip" style="text-align:center;font-size:.74em;font-weight:800;letter-spacing:.02em;color:#6b7f63;opacity:.85;margin-top:2px">v1.9 · 12 ديسمبر 2026</div>
   </section>
 
   <section id="game" class="screen">
@@ -576,7 +576,7 @@ function renderTokens(){
 function renderStrip(){
   const st = $('strip');
   const chip = (S.started && S.players.length)
-    ? '<div class="pl rnd"><div class="info"><div class="nm">الجولة</div><div class="mny">'+S.round+(S.limit?(' / '+S.limit):'')+'</div></div></div>'
+    ? '<div class="pl rnd"><div class="info"><div class="nm">الجولة</div><div class="mny">'+S.round+(S.limit?(' من '+S.limit):'')+'</div></div></div>'
     : '';
   st.innerHTML = chip + S.players.map((p,i)=>{
     const on = i === S.turn && !S.over;
@@ -616,7 +616,7 @@ function renderCenter(){
   else who.innerHTML = 'الدور على <b>'+esc(p.name)+'</b>';
   const left = Math.max(0, S.limit - S.round + 1);
   $('bankPot').textContent = S.limit
-    ? ('فاضل ' + left + ' جولة · خزنة البنك ' + money(S.pot) + ' ج.م')
+    ? ('فاضل ' + (left === 1 ? 'جولة واحدة' : left + ' جولة') + ' · خزنة البنك ' + money(S.pot) + ' ج.م')
     : ('الجولة ' + S.round + ' · خزنة البنك ' + money(S.pot) + ' ج.م');
   const rb = $('rollBtn');
   rb.disabled = !(S.awaiting && p && !p.bot && !S.over);
@@ -627,10 +627,10 @@ function renderAll(){ renderStrip(); renderBoard(); renderTokens(); renderCenter
 const CHANCE = [
   {t:'البنك الزراعي صرف لك دعم للمحصول: +200', cash:200},
   {t:'الموتور باظ والمكنة عايزة تصليح: -150', cash:-150},
-  {t:'السوق شاطر النهاردة — كل لاعب يدفعلك 50', each:50},
+  {t:'السوق ماشي حلو النهاردة — كل لاعب يدفعلك 50', each:50},
   {t:'ضريبة مفاجئة على الأرض: -100', cash:-100},
   {t:'روح للبداية واستلم 400', moveTo:0},
-  {t:'اتقبض عليك وانت بتبيع من غير ترخيص — روح الحجز', jail:true},
+  {t:'اتقبض عليك وإنت بتبيع من غير ترخيص — روح الحجز', jail:true},
   {t:'معاك كارت خروج من الحجز — احتفظ بيه', card:1},
   {t:'الحصاد زاد الخير: +300', cash:300},
   {t:'الجاموسة عيّت والدكتور خد 200', cash:-200},
@@ -641,7 +641,7 @@ const CHANCE = [
   {t:'غرامة تأخير في الري: -90', cash:-90}
 ];
 const BANKC = [
-  {t:'فوايد على حسابك في البنك الزراعي: +120', cash:120},
+  {t:'فوائد على حسابك في البنك الزراعي: +120', cash:120},
   {t:'قسط التراكتور اتأخر: -180', cash:-180},
   {t:'صاحبك سلفك 80 لحد آخر الشهر: +80', cash:80},
   {t:'تأمين المحصول صرف تعويض: +250', cash:250},
@@ -1029,10 +1029,10 @@ function endGame(){
   const topW = alive.length ? wealthOf(alive[0]) : 0;
   const tied = alive.filter(p=>wealthOf(p) === topW);
   const tie = tied.length > 1;
-  $('overTitle').textContent = tie ? 'تعادل!' : (winner && !winner.out ? winner.name + ' كسب!' : 'خلصت اللعبة');
+  $('overTitle').textContent = tie ? 'تعادل!' : (winner && !winner.out ? (winner.name === 'انت' ? 'انت كسبت!' : winner.name + ' كسب!') : 'خلصت اللعبة');
   const sub = reason === 'rounds'
     ? (tie
-        ? ('خلصت الـ'+S.limit+' جولة — تعادل في الثروة بين '+tied.map(p=>p.name).join(' و ')+' ('+money(topW)+' ج.م)')
+        ? ('خلصت الـ'+S.limit+' جولة — تعادل في الثروة بين '+tied.map(p=>p.name).join(' و')+' ('+money(topW)+' ج.م)')
         : ('خلصت الـ'+S.limit+' جولة — اللي معاه أكبر ثروة كسب (الفلوس + قيمة الأملاك)'))
     : 'اللعبة خلصت — كل الباقي أفلس';
   $('ranks').innerHTML = '<div class="endsub">'+sub+'</div>' + ranked.map((p,i)=>{
@@ -1049,7 +1049,7 @@ function endGame(){
       ? ('خلصت الـ'+S.limit+' جولة — تعادل في الثروة')
       : (reason === 'rounds'
           ? ('خلصت الـ'+S.limit+' جولة — '+winner.name+' كسب بأكبر ثروة')
-          : (winner.name+' كسب — الباقي أفلس')));
+          : (winner.name === 'انت' ? 'انت كسبت — الباقي أفلس' : winner.name+' كسب — الباقي أفلس')));
   }
 }
 
@@ -1093,7 +1093,7 @@ function renderMode(){
     b.classList.toggle('on', (+b.dataset.m === 30) === !!lim);
   });
   $('modeHint').innerHTML = lim
-    ? 'الجولة = كل اللاعبين يلعبوا دورهم مرة. بعد '+lim+' جولة، اللي معاه أكبر ثروة (الفلوس + قيمة الأملاك) بيكسب.'
+    ? 'الجولة = كل اللاعبين ياخدوا دورهم مرة واحدة. بعد '+lim+' جولة، اللي معاه أكبر ثروة (الفلوس + قيمة الأملاك) بيكسب.'
     : 'اللعبة مفتوحة لحد ما يفضل لاعب واحد بس — الباقي كله يفلس.';
 }
 function setLimit(v){
@@ -1127,7 +1127,7 @@ function renderSeats(){
   const t = totalSeats();
   $('seatHint').innerHTML = t < 2
     ? 'لازم يكون فيه لاعبين على الأقل — زوّد بوت.'
-    : 'المجموع <b>'+t+'</b> لاعبين على نفس التليفون. البوتات بيلعبوا لوحدهم.';
+    : 'المجموع <b>'+t+'</b> لاعبين على نفس التليفون. البوتات بتلعب لوحدها.';
   document.querySelectorAll('#segHumans button').forEach(b=>b.classList.toggle('on', +b.dataset.n === setup.humans));
   document.querySelectorAll('#segBots button').forEach(b=>{
     b.classList.toggle('on', +b.dataset.n === setup.bots);
@@ -1170,7 +1170,7 @@ function startGame(){
   GEN++;
   LOGLINES.length = 0;
   log('اللعبة بدأت — كل واحد معاه '+money(START_CASH)+' ج.م');
-  log(S.limit ? ('نظام اللعب: '+S.limit+' جولة — اللي معاه أكبر ثروة بعدها بيكسب') : 'نظام اللعب: بدون حدود — لحد ما يفضل واحد');
+  log(S.limit ? ('نظام اللعب: '+S.limit+' جولة — بعد كده اللي معاه أكبر ثروة بيكسب') : 'نظام اللعب: بدون حدود — لحد ما يفضل واحد');
   show('game');
   renderAll();
   renderDice(1,false);
@@ -1246,10 +1246,10 @@ function openCell(i){
   const info = {
     start: 'اللي بيقف هنا بياخد 200 ج.م. واللي بيعديها بياخد 100.',
     jail: 'مجرد زيارة — اللي بيتحجز بينزل هنا ومش بيدفع حاجة.',
-    bankcorner: 'الضرايب والغرامات بتتجمع هنا، واللي بيقف على الخانة بياخد اللي في الخزنة كلها.',
+    bankcorner: 'الضرائب والغرامات بتتجمع هنا، واللي بيقف على الخانة بياخد اللي في الخزنة كلها.',
     gotojail: 'اللي بيقف هنا بيروح الحجز على طول.',
     chance: 'اسحب كارت بختك — فيه مكسب وفيه خسارة.',
-    bank: 'قرار من البنك الزراعي — فوايد أو أقساط أو غرامات.',
+    bank: 'قرار من البنك الزراعي — فوائد أو أقساط أو غرامات.',
     tax: 'بتدفع '+money(c.amount||0)+' ج.م للبنك.',
     reward: 'بتاخد '+money(c.amount||0)+' ج.م من البنك.'
   }[c.t] || '';
@@ -1302,10 +1302,10 @@ function openRules(){
     '<b>التحسين:</b> أي أرض معاك تقدر تحسّنها 4 مراحل، وكل مرحلة بتغلي الإيجار. ولو معاك كل أراضي نفس اللون، الإيجار الأساسي بيتضاعف.',
     '<b>بختك وقرار البنك:</b> كروت فيها مكسب وخسارة، وفيها كارت خروج من الحجز.',
     '<b>المواصلات</b> (ميناء دمياط، محطة رمسيس، محطة الكهرباء، مطار القاهرة): سعرها 200 ج.م، وإيجارها بيزيد كل ما معاك مواصلات أكتر — 50 / 100 / 200 / 400.',
-    '<b>الضرايب والغرامات</b> بتتجمع في خزنة البنك الزراعي، واللي بيقف على الخانة بياخدها.',
+    '<b>الضرائب والغرامات</b> بتتجمع في خزنة البنك الزراعي، واللي بيقف على الخانة بياخدها.',
     '<b>الزهر:</b> زهر واحد من 1 لـ6، وبتمشي عدد الخطوات اللي بيطلع.',
     '<b>الحجز:</b> تدفع 100، أو تجيب 6 وتخرج، أو تستنى 3 أدوار وتدفع.',
-    '<b>لو مش معاك تدفع:</b> بتاخد تبيع أراضيك بنص السعر. لو لسه مش كافي بتخرج من اللعبة.'
+    '<b>لو مش معاك تدفع:</b> بتضطر تبيع أراضيك بنص السعر. ولو لسه مش كافي بتخرج من اللعبة.'
   ].map(s=>'<div style="margin-bottom:7px">'+s+'</div>').join('');
   showSheet({title:'إزاي نلعب؟', body:h, buttons:[{label:'فهمت', v:true, cls:'green'}]});
 }
