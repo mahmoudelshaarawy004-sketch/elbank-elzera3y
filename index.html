@@ -240,7 +240,7 @@ button{font-family:inherit; font-size:inherit; cursor:pointer; border:0; backgro
       </div>
     </div>
     <div class="foot">بتلعبوا على تليفون واحد — كل واحد بيلعب دوره</div>
-    <div id="verChip" style="text-align:center;font-size:.74em;font-weight:800;letter-spacing:.02em;color:#6b7f63;opacity:.85;margin-top:2px">v1.6 · 12 ديسمبر 2026</div>
+    <div id="verChip" style="text-align:center;font-size:.74em;font-weight:800;letter-spacing:.02em;color:#6b7f63;opacity:.85;margin-top:2px">v1.7-a · 12 ديسمبر 2026</div>
   </section>
 
   <section id="game" class="screen">
@@ -822,7 +822,7 @@ async function resolveProp(p, c){
     return;
   }
   if(st.o === p.id){
-    if(!ownsGroup(p.id, c.g) || st.lv >= 4){
+    if(st.lv >= 4){   // كل أرض معاك تقدر تحسّنها، مش لازم المجموعة كاملة
       if(st.lv >= 4) log(c.n+' وصلت آخر مرحلة');
       return;
     }
@@ -1218,7 +1218,7 @@ function openRules(){
     '<b>الدور:</b> ارمي الزهر وامشي. لو عدّيت البداية بتاخد 100 ج.م، ولو وقفت عليها بتاخد 200.',
     '<b>أرض محدش اشتراها:</b> تقدر تشتريها بسعرها.',
     '<b>أرض بتاعة حد تاني:</b> بتدفعله إيجار.',
-    '<b>المجموعة:</b> لو معاك كل أراضي نفس اللون، الإيجار بيتضاعف وتقدر تحسّن أرضك 4 مراحل — كل مرحلة بتغلي الإيجار.',
+    '<b>التحسين:</b> أي أرض معاك تقدر تحسّنها 4 مراحل، وكل مرحلة بتغلي الإيجار. ولو معاك كل أراضي نفس اللون، الإيجار الأساسي بيتضاعف.',
     '<b>بختك وقرار البنك:</b> كروت فيها مكسب وخسارة، وفيها كارت خروج من الحجز.',
     '<b>المواصلات</b> (ميناء دمياط، محطة رمسيس، محطة الكهرباء، مطار القاهرة): سعرها 200 ج.م، وإيجارها بيزيد كل ما معاك مواصلات أكتر — 50 / 100 / 200 / 400.',
     '<b>الضرايب والغرامات</b> بتتجمع في خزنة البنك الزراعي، واللي بيقف على الخانة بياخدها.',
