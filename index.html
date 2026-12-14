@@ -259,7 +259,7 @@ button{font-family:inherit; font-size:inherit; cursor:pointer; border:0; backgro
       </div>
     </div>
     <div class="foot">بتلعبوا على تليفون واحد — كل واحد بيلعب دوره</div>
-    <div id="verChip" style="text-align:center;font-size:.74em;font-weight:800;letter-spacing:.02em;color:#6b7f63;opacity:.85;margin-top:2px">v2.6 · 15 ديسمبر 2026</div>
+    <div id="verChip" style="text-align:center;font-size:.74em;font-weight:800;letter-spacing:.02em;color:#6b7f63;opacity:.85;margin-top:2px">v2.7 · 15 ديسمبر 2026</div>
   </section>
 
   <section id="game" class="screen">
@@ -1272,7 +1272,7 @@ function startGame(){
   const players = [];
   for(let i=0;i<n;i++){
     players.push({
-      id:i+1, name:(setup.names[i] || seatName(i)).trim() || seatName(i),
+      id:i+1, name:(i >= setup.humans ? ('بوت '+(i+1)) : ((setup.names[i] || seatName(i)).trim() || seatName(i))),
       bot:i >= setup.humans, color:PCOLORS[i],
       cash:START_CASH[i] || 1000, pos:0, jailed:false, jailTurns:0, cards:0, out:false
     });
@@ -1298,6 +1298,7 @@ function resumeGame(){
   const d = loadSave();
   if(!d) return;
   S.players = d.players;
+  S.players.forEach((p,i)=>{ if(p.bot) p.name = 'بوت '+(i+1); });   // البوت دايمًا «بوت + رقم المقعد»
   S.turn = d.turn || 0;
   S.props = d.props || {};
   BOARD.forEach(c=>{ if((c.t === 'p' || c.t === 't') && !S.props[c.k]) S.props[c.k] = {o:null, lv:0}; });
