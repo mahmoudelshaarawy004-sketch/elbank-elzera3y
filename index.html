@@ -259,7 +259,7 @@ button{font-family:inherit; font-size:inherit; cursor:pointer; border:0; backgro
       </div>
     </div>
     <div class="foot">بتلعبوا على تليفون واحد — كل واحد بيلعب دوره</div>
-    <div id="verChip" style="text-align:center;font-size:.74em;font-weight:800;letter-spacing:.02em;color:#6b7f63;opacity:.85;margin-top:2px">v2.9 · 15 ديسمبر 2026</div>
+    <div id="verChip" style="text-align:center;font-size:.74em;font-weight:800;letter-spacing:.02em;color:#6b7f63;opacity:.85;margin-top:2px">v3.0 · 15 ديسمبر 2026</div>
   </section>
 
   <section id="game" class="screen">
@@ -1145,6 +1145,14 @@ async function loop(){
 }
 
 /* ================= نهاية اللعبة ================= */
+/* صياغة عدد الجولات بالعربي الصح */
+function roundsWord(n){
+  if(n === 1) return 'جولة واحدة';
+  if(n === 2) return 'جولتين';
+  if(n >= 3 && n <= 10) return n + ' جولات';
+  return n + ' جولة';
+}
+
 function endGame(){
   if(S.ended) return;
   S.ended = true;
@@ -1162,8 +1170,8 @@ function endGame(){
   $('overTitle').textContent = tie ? 'تعادل!' : (winner && !winner.out ? (winner.name === 'انت' ? 'انت كسبت!' : winner.name + ' كسب!') : 'خلصت اللعبة');
   const sub = reason === 'rounds'
     ? (tie
-        ? ('خلصت الـ'+S.limit+' جولة — تعادل في الثروة بين '+tied.map(p=>p.name).join(' و')+' ('+money(topW)+' ج.م)')
-        : ('خلصت الـ'+S.limit+' جولة — اللي معاه أكبر ثروة كسب (الفلوس + قيمة الأملاك)'))
+        ? ('خلصت '+roundsWord(S.limit)+' — تعادل في الثروة بين '+tied.map(p=>p.name).join(' و')+' ('+money(topW)+' ج.م)')
+        : ('خلصت '+roundsWord(S.limit)+' — اللي معاه أكبر ثروة كسب (الفلوس + قيمة الأملاك)'))
     : 'اللعبة خلصت — كل الباقي أفلس';
   $('ranks').innerHTML = '<div class="endsub">'+sub+'</div>' + ranked.map((p,i)=>{
     const w = wealthOf(p);
@@ -1176,9 +1184,9 @@ function endGame(){
   S.awaiting = false;
   if(winner){
     log(tie
-      ? ('خلصت الـ'+S.limit+' جولة — تعادل في الثروة')
+      ? ('خلصت '+roundsWord(S.limit)+' — تعادل في الثروة')
       : (reason === 'rounds'
-          ? ('خلصت الـ'+S.limit+' جولة — '+winner.name+' كسب بأكبر ثروة')
+          ? ('خلصت '+roundsWord(S.limit)+' — '+winner.name+' كسب بأكبر ثروة')
           : (winner.name === 'انت' ? 'انت كسبت — الباقي أفلس' : winner.name+' كسب — الباقي أفلس')));
   }
 }
@@ -1439,7 +1447,7 @@ function openProps(){
 function openRules(){
   const h = [
     '<b>نظام اللعب:</b> بتختار قبل ما تبدأ — <b>30 جولة</b> أو <b>بدون حدود</b>. الجولة = كل اللاعبين ياخدوا دورهم مرة واحدة.',
-    '<b>آخر اللعبة:</b> لو الكل أفلس ما عدا واحد، هو بيكسب على طول. ولو خلصت الـ30 جولة، اللي معاه أكبر ثروة (الفلوس + قيمة الأملاك) بيكسب.',
+    '<b>آخر اللعبة:</b> لو الكل أفلس ما عدا واحد، هو بيكسب على طول. ولو خلصت 30 جولة، اللي معاه أكبر ثروة (الفلوس + قيمة الأملاك) بيكسب.',
     '<b>الهدف:</b> تفضل آخر واحد معاه فلوس — الباقي يا بيفلس يا بيخرج.',
     '<b>البداية:</b> الفلوس حسب ترتيب اللعب — الأول '+money(START_CASH[0])+'، التاني '+money(START_CASH[1])+'، التالت '+money(START_CASH[2])+'، الرابع '+money(START_CASH[3])+' ج.م.',
     '<b>الدور:</b> ارمي الزهر وامشي. لو عدّيت البداية بتاخد راتب 200 ج.م.',
