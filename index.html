@@ -184,7 +184,7 @@ button{font-family:inherit; font-size:inherit; cursor:pointer; border:0; backgro
 #sheet .veil{position:absolute; inset:0; background:rgba(8,25,15,.62); animation:fade .18s ease}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 #sheet .panel{position:absolute; left:0; right:0; bottom:0; background:var(--cream); color:var(--ink);
-  border-radius:20px 20px 0 0; padding:14px 15px calc(14px + env(safe-area-inset-bottom));
+  border-radius:20px 20px 0 0; padding:14px 15px calc(26px + env(safe-area-inset-bottom));
   box-shadow:0 -8px 30px rgba(0,0,0,.35); animation:up .22s cubic-bezier(.2,.9,.3,1); max-height:88vh; overflow:auto}
 @keyframes up{from{transform:translateY(60px); opacity:.4}to{transform:translateY(0); opacity:1}}
 #sheet h3{margin:0 0 3px; font-size:1.1em; font-weight:800; display:flex; align-items:center; gap:7px}
@@ -259,7 +259,7 @@ button{font-family:inherit; font-size:inherit; cursor:pointer; border:0; backgro
       </div>
     </div>
     <div class="foot">بتلعبوا على تليفون واحد — كل واحد بيلعب دوره</div>
-    <div id="verChip" style="text-align:center;font-size:.74em;font-weight:800;letter-spacing:.02em;color:#6b7f63;opacity:.85;margin-top:2px">v2.5 · 15 ديسمبر 2026</div>
+    <div id="verChip" style="text-align:center;font-size:.74em;font-weight:800;letter-spacing:.02em;color:#6b7f63;opacity:.85;margin-top:2px">v2.6 · 15 ديسمبر 2026</div>
   </section>
 
   <section id="game" class="screen">
@@ -626,12 +626,23 @@ function renderStrip(){
   placeToast();
 }
 
-/* التوست بيتحط تحت شريط اللاعبين على طول، مهما كان ارتفاع الشريط */
+/* التوست بيقعد فوق الزهر في المساحة الخضراء، وما بيغطيش خانات اللوحة */
 function placeToast(){
-  const st = $('strip');
-  if(!st) return;
-  const b = st.getBoundingClientRect().bottom;
-  if(b > 0) document.documentElement.style.setProperty('--toastTop', Math.round(b + 8) + 'px');
+  const st = $('strip'), d = $('dice'), w = $('who'), t = $('toast');
+  let y = 0;
+  if(w){
+    const r = w.getBoundingClientRect();
+    if(r.top > 0) y = r.top - (t.offsetHeight || 42) - 10;   // فوق سطر «الدور على …» وفوق الزهر
+  }
+  if(y <= 0 && d){
+    const r = d.getBoundingClientRect();
+    if(r.top > 0) y = r.top - (t.offsetHeight || 42) - 14;
+  }
+  if(y <= 0 && st){
+    const b = st.getBoundingClientRect().bottom;
+    if(b > 0) y = b + 8;
+  }
+  if(y > 0) document.documentElement.style.setProperty('--toastTop', Math.round(y) + 'px');
 }
 window.addEventListener('resize', placeToast);
 window.addEventListener('orientationchange', ()=>setTimeout(placeToast,250));
@@ -1207,7 +1218,8 @@ function setLimit(v){
 
 function seatName(i){
   if(setup.names[i]) return setup.names[i];
-  return i < setup.humans ? DEFAULT_NAMES[i] : DEFAULT_NAMES[4 + (i - setup.humans)];
+  if(i === 0) return 'انت';
+  return (i < setup.humans ? 'لاعب ' : 'بوت ') + (i + 1);   // رقم الاسم = رقم اللاعب في الشريط
 }
 
 function renderSeats(){
