@@ -80,7 +80,8 @@ button{font-family:inherit; font-size:inherit; cursor:pointer; border:0; backgro
 #strip{display:flex; gap:5px; overflow-x:auto; padding:1px; scrollbar-width:none}
 .pl .av{width:21px; height:21px; border-radius:50%; display:grid; place-items:center; flex:0 0 auto;
   font-size:.72em; font-weight:900; color:#fff; box-shadow:0 0 0 2px rgba(255,255,255,.55), 0 2px 6px rgba(0,0,0,.3)}
-.pl{display:flex; align-items:center; gap:6px}
+.pl{display:flex; flex-direction:column; align-items:stretch; gap:1px}
+.pl .hd{display:flex; align-items:center; gap:4px; min-width:0}
 .pl .info{min-width:0; display:flex; flex-direction:column; line-height:1.15}
 #strip::-webkit-scrollbar{display:none}
 .pl{flex:1 1 auto; min-width:72px; background:rgba(255,255,255,.13); border-radius:10px; padding:4px 6px; color:#fff;
@@ -90,7 +91,16 @@ button{font-family:inherit; font-size:inherit; cursor:pointer; border:0; backgro
 .pl .nm{font-size:.72em; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .pl .nm i{width:8px;height:8px;border-radius:50%; flex:0 0 auto}
 .pl .mny{font-size:.76em; font-weight:800; font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.pl .wlth{font-size:.57em; font-weight:800; opacity:.8; font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.25}
 .pl .tag{position:absolute; top:2px; left:4px; font-size:.52em; opacity:.65; font-weight:800}
+@media (max-width:380px){
+  #strip{gap:4px}
+  .pl{min-width:58px; padding:4px 4px}
+  .pl .wlth{font-size:.5em}
+  .pl .mny{font-size:.72em}
+  .pl .nm{font-size:.68em}
+  .pl .av{width:19px; height:19px}
+}
 .pl.rnd{flex:0 0 auto; min-width:64px; background:rgba(240,192,90,.2); border-color:rgba(240,192,90,.45)}
 .pl.rnd .nm{opacity:.85}
 
@@ -197,11 +207,11 @@ button{font-family:inherit; font-size:inherit; cursor:pointer; border:0; backgro
 .sellb{font-size:.72em;font-weight:800;background:#efe6cd;color:#7b2233;border-radius:8px;padding:3px 6px;white-space:nowrap}
 .endsub{text-align:center; font-size:.78em; font-weight:800; color:#f6ecd2; opacity:.92; margin:0 2px 9px; line-height:1.55}
 
-#toast{position:fixed; top:calc(46px + env(safe-area-inset-top)); left:50%; transform:translate(-50%,-220%);
+#toast{position:fixed; top:calc(var(--toastTop,46px) + env(safe-area-inset-top)); left:50%; transform:translate(-50%,-220%);
   background:#12351f; color:#fff; padding:9px 15px; border-radius:26px; font-weight:800; font-size:.82em;
-  box-shadow:0 8px 22px rgba(0,0,0,.35); z-index:60; transition:transform .28s cubic-bezier(.2,.9,.3,1);
-  max-width:92vw; text-align:center; pointer-events:none}
-#toast.on{transform:translate(-50%,0)}
+  box-shadow:0 8px 22px rgba(0,0,0,.35); z-index:60; transition:transform .28s cubic-bezier(.2,.9,.3,1), opacity .2s linear;
+  max-width:92vw; text-align:center; pointer-events:none; opacity:0}
+#toast.on{transform:translate(-50%,0); opacity:1}
 @media (max-height:700px){#board{width:min(100%, calc(100vh - 205px))} #center{gap:2px} #logline{min-height:2.1em}}
 @media (min-width:760px){#board{width:min(88vh,560px)}}
 </style>
@@ -249,7 +259,7 @@ button{font-family:inherit; font-size:inherit; cursor:pointer; border:0; backgro
       </div>
     </div>
     <div class="foot">بتلعبوا على تليفون واحد — كل واحد بيلعب دوره</div>
-    <div id="verChip" style="text-align:center;font-size:.74em;font-weight:800;letter-spacing:.02em;color:#6b7f63;opacity:.85;margin-top:2px">v2.1 · 15 ديسمبر 2026</div>
+    <div id="verChip" style="text-align:center;font-size:.74em;font-weight:800;letter-spacing:.02em;color:#6b7f63;opacity:.85;margin-top:2px">v2.5 · 15 ديسمبر 2026</div>
   </section>
 
   <section id="game" class="screen">
@@ -605,14 +615,26 @@ function renderStrip(){
   st.innerHTML = chip + S.players.map((p,i)=>{
     const on = i === S.turn && !S.over;
     return '<div class="pl'+(on?' turn':'')+(p.out?' out':'')+'">'+
-      '<span class="av" style="background:'+p.color+'">'+(i+1)+'</span>'+
+      '<div class="hd"><span class="av" style="background:'+p.color+'">'+(i+1)+'</span>'+
+        '<div class="nm">'+esc(p.name)+(p.jailed?' · حجز':'')+'</div></div>'+
       '<div class="info">'+
-        '<div class="nm">'+esc(p.name)+(p.jailed?' · حجز':'')+'</div>'+
         '<div class="mny">'+money(p.cash)+'</div>'+
+        '<div class="wlth">ثروة '+money(wealthOf(p))+'</div>'+
       '</div>'+
     '</div>';
   }).join('');
+  placeToast();
 }
+
+/* التوست بيتحط تحت شريط اللاعبين على طول، مهما كان ارتفاع الشريط */
+function placeToast(){
+  const st = $('strip');
+  if(!st) return;
+  const b = st.getBoundingClientRect().bottom;
+  if(b > 0) document.documentElement.style.setProperty('--toastTop', Math.round(b + 8) + 'px');
+}
+window.addEventListener('resize', placeToast);
+window.addEventListener('orientationchange', ()=>setTimeout(placeToast,250));
 
 const PIPS = {1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 function dieHTML(n, cls){
@@ -718,11 +740,7 @@ function checkOver(){
 function wealthOf(p){
   if(!p || p.out) return 0;
   let w = p.cash;
-  ownedKeys(p.id).forEach(k=>{
-    const def = propDef(k);
-    const lv = (S.props[k] && S.props[k].lv) || 0;
-    w += Math.round(def.price * 0.5 * (1 + lv * 0.6));
-  });
+  ownedKeys(p.id).forEach(k=>{ w += sellOf(propDef(k)); });   // قيمة البيع الفعلية لنفس العقار
   return w;
 }
 
