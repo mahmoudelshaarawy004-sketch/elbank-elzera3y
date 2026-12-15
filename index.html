@@ -259,7 +259,7 @@ button{font-family:inherit; font-size:inherit; cursor:pointer; border:0; backgro
       </div>
     </div>
     <div class="foot">بتلعبوا على تليفون واحد — كل واحد بيلعب دوره</div>
-    <div id="verChip" style="text-align:center;font-size:.74em;font-weight:800;letter-spacing:.02em;color:#6b7f63;opacity:.85;margin-top:2px">v3.2 · 15 ديسمبر 2026</div>
+    <div id="verChip" style="text-align:center;font-size:.74em;font-weight:800;letter-spacing:.02em;color:#6b7f63;opacity:.85;margin-top:2px">v3.4 · 15 ديسمبر 2026</div>
   </section>
 
   <section id="game" class="screen">
@@ -752,11 +752,14 @@ function checkOver(){
   }
 }
 
-/* ثروة اللاعب = فلوسه + قيمة أملاكه بسعر البيع (نفس حساب البيع وقت التصفية) */
+/* ثروة اللاعب = فلوسه + تمن شراء أملاكه + كل اللي دفعه في تحسيناتها (مش سعر البيع) */
 function wealthOf(p){
   if(!p || p.out) return 0;
   let w = p.cash;
-  ownedKeys(p.id).forEach(k=>{ w += sellOf(propDef(k)); });   // قيمة البيع الفعلية لنفس العقار
+  ownedKeys(p.id).forEach(k=>{
+    const d = propDef(k);
+    w += d.price + (d.t === 't' ? 0 : upCost(d) * (S.props[k].lv || 0));
+  });
   return w;
 }
 
@@ -954,7 +957,7 @@ async function resolveProp(p, c){
     } else {
       up = await showSheet({
         title:'تحسين '+esc(c.n), sw: GROUPS[c.g].c,
-        body:(st.lv === 0 ? 'لسه من غير تحسين.' : ('المرحلة <b class="mono">'+st.lv+'</b> من 4.'))+'<br>التحسين بـ <b class="mono">'+money(cost)+'</b> ج.م، والإيجار هيبقى <b class="mono">'+money(rentOf(c, st.lv+1, false))+'</b> ج.م',
+        body:(st.lv === 0 ? 'لسه من غير تحسين.' : ('المرحلة <b class="mono">'+st.lv+'</b> من 4.'))+'<br>التحسين بـ <b class="mono">'+money(cost)+'</b> ج.م، والإيجار هيبقى <b class="mono">'+money(rentOf(c, st.lv+1, true))+'</b> ج.م'+(fullGroup?' (دبل المجموعة محسوب)':''),
         buttons:[{label:'حسّن بـ '+money(cost), v:true, cls:'green'},{label:'لا، سيبه كده', v:false, cls:'soft'}]
       });
     }
@@ -1187,7 +1190,7 @@ function endGame(){
   const sub = reason === 'rounds'
     ? (tie
         ? ('خلصت '+roundsWord(S.limit)+' — تعادل في الثروة بين '+tied.map(p=>p.name).join(' و')+' ('+money(topW)+' ج.م)')
-        : ('خلصت '+roundsWord(S.limit)+' — اللي معاه أكبر ثروة كسب (الفلوس + قيمة الأملاك)'))
+        : ('خلصت '+roundsWord(S.limit)+' — اللي معاه أكبر ثروة كسب (الفلوس + تمن الأملاك + التحسينات)'))
     : 'اللعبة خلصت — كل الباقي أفلس';
   $('ranks').innerHTML = '<div class="endsub">'+sub+'</div>' + ranked.map((p,i)=>{
     const w = wealthOf(p);
@@ -1247,7 +1250,7 @@ function renderMode(){
     b.classList.toggle('on', (+b.dataset.m === 30) === !!lim);
   });
   $('modeHint').innerHTML = lim
-    ? 'الجولة = كل اللاعبين ياخدوا دورهم مرة واحدة. بعد '+lim+' جولة، اللي معاه أكبر ثروة (الفلوس + قيمة الأملاك) بيكسب.'
+    ? 'الجولة = كل اللاعبين ياخدوا دورهم مرة واحدة. بعد '+lim+' جولة، اللي معاه أكبر ثروة (الفلوس + تمن الأملاك + التحسينات) بيكسب.'
     : 'اللعبة مفتوحة لحد ما يفضل لاعب واحد بس — الباقي كله يفلس.';
 }
 function setLimit(v){
@@ -1417,6 +1420,7 @@ function sellProp(k){
   if(!st || !st.o || S.over) return;
   const def = propDef(k), owner = byId(st.o);
   if(!owner) return;
+  if(!S.players[S.turn] || owner.id !== S.players[S.turn].id){ toast('الأملاك دي مش بتاعت اللي عليه الدور'); return; }
   const val = sellOf(def);
   st.o = null; st.lv = 0;
   owner.cash += val;
@@ -1425,18 +1429,49 @@ function sellProp(k){
   renderAll(); save(); closeSheet(); openProps();
 }
 
+/* تطوير من شاشة الأملاك — نفس قواعد الخانة: اللون كامل، 4 مراحل، سعر النص */
+function upgradeProp(k){
+  const st = S.props[k];
+  if(!st || !st.o || S.over) return;
+  const def = propDef(k), p = byId(st.o);
+  if(!p) return;
+  if(!S.players[S.turn] || p.id !== S.players[S.turn].id){ toast('الأملاك دي مش بتاعت اللي عليه الدور'); return; }
+  if(def.t === 't'){ toast('المواصلات مالهاش تطوير'); return; }
+  if(!ownsGroup(p.id, def.g)){
+    const g = GROUPS[def.g], mine = groupKeys(def.g).filter(x=>S.props[x].o === p.id).length, tot = groupKeys(def.g).length;
+    toast('لازم معاك كل مدن اللون ال'+g.n+' ('+mine+' من '+tot+')');
+    return;
+  }
+  if(st.lv >= 4){ toast('وصلت آخر مرحلة'); return; }
+  const cost = upCost(def);
+  if(p.cash < cost){ toast('مش معاك تمن التحسين'); return; }
+  p.cash -= cost; st.lv++;
+  log(p.name+' حسّن '+def.n+' ('+st.lv+'/4)');
+  toast(p.name+' حسّن '+def.n);
+  renderAll(); save(); openProps();
+}
+
 function openProps(){
+  const me = S.players[S.turn] || null;      // اللي عليه الدور هو اللي يبيع ويطوّر
   let h = '';
+  if(me && !me.out){
+    let buySum = 0, upSum = 0;
+    ownedKeys(me.id).forEach(k=>{ const d = propDef(k); buySum += d.price; if(d.t !== 't') upSum += upCost(d) * (S.props[k].lv || 0); });
+    h += '<div class="wbox" style="margin:0 0 10px;padding:8px 10px;border-radius:10px;background:#eef7ee;border:1px solid #cfe3cf;font-size:.86em;line-height:1.7">'+
+         'ثروتك: <b class="mono">'+money(wealthOf(me))+'</b> ج.م — الكاش <b class="mono">'+money(me.cash)+'</b>'+
+         ' + أملاك <b class="mono">'+money(buySum)+'</b> + تحسينات <b class="mono">'+money(upSum)+'</b></div>';
+  }
   h += '<div style="margin:2px 0 8px">';
   h += '<div style="font-weight:800;color:#3f6b4a;font-size:.92em;margin-bottom:3px">المواصلات · '+money(TKEYS.reduce((s,k)=>s+TPRICE[k],0))+' ج.م</div>';
   h += '<table class="renttbl">';
   TKEYS.forEach(k=>{
     const def = BOARD.find(c=>c.t === 't' && c.k === k), st = S.props[k];
     const owner = st.o ? byId(st.o) : null;
+    const mine = owner && me && owner.id === me.id;
     h += '<tr><td>'+esc(def.n)+'</td>'+
          '<td style="font-size:.92em">'+(owner?'<span style="color:'+owner.color+'">●</span> '+esc(owner.name):'—')+'</td>'+
          '<td>'+money(tRent(def, st.o))+'</td>'+
-         '<td>'+(owner?'<button class="sellb" onclick="window.__bank.sellProp('+k+')">بيع '+money(sellOf(def))+'</button>':'')+'</td></tr>';
+         '<td>'+(mine?'<button class="sellb" onclick="window.__bank.sellProp('+k+')">بيع '+money(sellOf(def))+'</button>':'')+'</td></tr>';
   });
   h += '</table></div>';
   for(let g=0; g<GROUPS.length; g++){
@@ -1449,10 +1484,19 @@ function openProps(){
       const def = propDef(k), st = S.props[k];
       const owner = st.o ? byId(st.o) : null;
       const rent = rentOf(def, st.lv, owner && ownsGroup(owner.id, g));
+      const mine = owner && me && owner.id === me.id;
+      const canUp = mine && ownsGroup(me.id, g) && st.lv < 4;
+      let acts = '';
+      if(mine){
+        if(canUp) acts += '<button class="sellb" style="background:#dff0d8;color:#1c5a2c;margin-inline-end:4px" onclick="window.__bank.upgradeProp('+k+')">حسّن '+money(upCost(def))+'</button>';
+        else if(st.lv >= 4) acts += '<span style="font-size:.72em;opacity:.7">آخر مرحلة</span>';
+        else acts += '<span style="font-size:.72em;opacity:.7">التطوير مقفول — لازم اللون كله</span>';
+        acts += '<button class="sellb" onclick="window.__bank.sellProp('+k+')">بيع '+money(sellOf(def))+'</button>';
+      }
       h += '<tr><td>'+esc(def.n)+(st.lv?' <span style="opacity:.7">('+st.lv+'/4)</span>':'')+'</td>'+
            '<td style="font-size:.92em">'+(owner?'<span style="color:'+owner.color+'">●</span> '+esc(owner.name):'—')+'</td>'+
            '<td>'+money(rent)+'</td>'+
-           '<td>'+(owner?'<button class="sellb" onclick="window.__bank.sellProp('+k+')">بيع '+money(sellOf(def))+'</button>':'')+'</td></tr>';
+           '<td>'+acts+'</td></tr>';
     });
     h += '</table></div>';
   }
@@ -1464,7 +1508,7 @@ function openProps(){
 function openRules(){
   const h = [
     '<b>نظام اللعب:</b> بتختار قبل ما تبدأ — <b>30 جولة</b> أو <b>بدون حدود</b>. الجولة = كل اللاعبين ياخدوا دورهم مرة واحدة.',
-    '<b>آخر اللعبة:</b> لو الكل أفلس ما عدا واحد، هو بيكسب على طول. ولو خلصت 30 جولة، اللي معاه أكبر ثروة (الفلوس + قيمة الأملاك) بيكسب.',
+    '<b>آخر اللعبة:</b> لو الكل أفلس ما عدا واحد، هو بيكسب على طول. ولو خلصت 30 جولة، اللي معاه أكبر ثروة (الفلوس + تمن شراء الأملاك + اللي دفعه في التحسينات) بيكسب.',
     '<b>الهدف:</b> تفضل آخر واحد معاه فلوس — الباقي يا بيفلس يا بيخرج.',
     '<b>البداية:</b> الفلوس حسب ترتيب اللعب — الأول '+money(START_CASH[0])+'، التاني '+money(START_CASH[1])+'، التالت '+money(START_CASH[2])+'، الرابع '+money(START_CASH[3])+' ج.م.',
     '<b>الدور:</b> ارمي الزهر وامشي. لو عدّيت البداية بتاخد راتب 200 ج.م.',
@@ -1473,12 +1517,12 @@ function openRules(){
     '<b>التحسين:</b> التطوير بيقفل غير لما تكون معاك <b>كل مدن اللون</b> — بعدها تحسّنها 4 مراحل، وكل مرحلة بتغلي الإيجار. ولو معاك كل أراضي نفس اللون، الإيجار بيتضاعف. المواصلات مالهاش تطوير.',
     '<b>قرار البنك:</b> كروت فيها فوائد وأقساط وغرامات.',
     '<b>الشهر العقاري:</b> اللي يقف عليه يعرض عقار من أملاكه، والباقي يعرضوا عقاراتهم. لو قبل عرض، العقارين بيتبادلوا وكل واحد خد 100 ج.م. ولو مش عاجبه حاجة يلغي المزاد.',
-    '<b>المواصلات</b> (ميناء دمياط، محطة رمسيس، محطة الكهرباء، مطار القاهرة): سعرها 200 ج.م، وإيجارها بيزيد كل ما معاك مواصلات أكتر — 50 / 100 / 200 / 400.',
+    '<b>المواصلات</b>: ميناء دمياط 100، محطة رمسيس 150، محطة الكهرباء 200، مطار القاهرة 250 ج.م. وإيجارها بيزيد كل ما معاك مواصلات أكتر — بيزيد 25 لو معاك اتنين، و35 لو تلاتة، و50 لو الأربعة.',
     '<b>الضرائب والغرامات</b> بتتجمع في خزنة البنك الزراعي، واللي بيقف على الخانة بياخدها.',
     '<b>الزهر:</b> زهر واحد من 1 لـ6، وبتمشي عدد الخطوات اللي بيطلع. لو جبت 6 بترمي تاني.',
     '<b>السجن:</b> اللي يقف على خانة السجن بيتحبس 3 أدوار، أو يدفع 150 ج.م ويخرج ويلعب في دوره اللي جاي.',
-    '<b>الإفلاس:</b> بتفلس وتخرج لما صافي ثروتك يوصل صفر (فلوسك + قيمة أملاكك)، أو فلوسك تنزل تحت -500. أملاكك بترجع للبنك ويقدر أي حد يشتريها.',
-    '<b>البيع:</b> في أي وقت تقدر تبيع أي أرض أو مواصلة من شاشة الأملاك بسعر البيع.'
+    '<b>الإفلاس:</b> بتفلس وتخرج لما صافي ثروتك يوصل صفر (فلوسك + تمن أملاكك + تحسيناتك)، أو فلوسك تنزل تحت -500. أملاكك بترجع للبنك ويقدر أي حد يشتريها.',
+    '<b>البيع:</b> في أي وقت تقدر تبيع أي أرض أو مواصلة من شاشة الأملاك بسعر البيع، وهو أقل من تمن الشراء — يعني اللي يبيع بيخسر الفرق.'
   ].map(s=>'<div style="margin-bottom:7px">'+s+'</div>').join('');
   showSheet({title:'إزاي نلعب؟', body:h, buttons:[{label:'فهمت', v:true, cls:'green'}]});
 }
@@ -1540,7 +1584,7 @@ function init(){
     r();
   };
   refreshResume();
-  window.__bank = {S:S, BOARD:BOARD, startGame:startGame, resumeGame:resumeGame, takeTurn:takeTurn, land:land, charge:charge, rentOf:rentOf, setHumans:setHumans, setBots:setBots, setup:setup, openCell:openCell, checkOver:checkOver, wealthOf:wealthOf, sellProp:sellProp, sellOf:sellOf, jailPhase:jailPhase, sendToJail:sendToJail, moveSteps:moveSteps, bankrupt:bankrupt, rollDice:rollDice, endGame:endGame, nextTurn:nextTurn, setLimit:setLimit, renderAll:renderAll};
+  window.__bank = {S:S, BOARD:BOARD, startGame:startGame, resumeGame:resumeGame, takeTurn:takeTurn, land:land, charge:charge, rentOf:rentOf, setHumans:setHumans, setBots:setBots, setup:setup, openCell:openCell, checkOver:checkOver, wealthOf:wealthOf, sellProp:sellProp, upgradeProp:upgradeProp, sellOf:sellOf, jailPhase:jailPhase, sendToJail:sendToJail, moveSteps:moveSteps, bankrupt:bankrupt, rollDice:rollDice, endGame:endGame, nextTurn:nextTurn, setLimit:setLimit, renderAll:renderAll};
 }
 document.addEventListener('DOMContentLoaded', init);
 </script>
